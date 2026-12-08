@@ -524,10 +524,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-cloud"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-geom",
+ "flate2",
+ "quick-xml",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bimcraft-core"
 version = "0.12.0"
 dependencies = [
+ "bimcraft-cloud",
+ "bimcraft-dxf",
+ "bimcraft-geom",
  "bimcraft-i18n",
+ "bimcraft-mesh-in",
  "cap",
  "crs-definitions",
  "encoding_rs",
@@ -573,12 +588,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-dxf"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-geom",
+ "encoding_rs",
+]
+
+[[package]]
+name = "bimcraft-geom"
+version = "0.12.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "bimcraft-i18n"
 version = "0.12.0"
 dependencies = [
  "proc-macro2",
  "syn 2.0.119",
  "tempfile",
+]
+
+[[package]]
+name = "bimcraft-mesh-in"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-geom",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

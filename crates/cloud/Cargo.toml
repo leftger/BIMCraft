@@ -1,0 +1,19 @@
+[package]
+name = "bimcraft-cloud"
+description = "BIMCraft laser scan and point cloud reader (PTS, XYZ, PLY, LAS, E57)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bimcraft-geom = { workspace = true }
+flate2 = { workspace = true }
+quick-xml = { version = "0.41", features = ["serialize"] }
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

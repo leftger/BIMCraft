@@ -18,6 +18,10 @@ getrandom = "0.3"
 trash = "5"
 tempfile = "3"
 rayon = "1.12"
+bimcraft-geom = { path = "crates/geom" }
+bimcraft-dxf = { path = "crates/dxf" }
+bimcraft-mesh-in = { path = "crates/mesh-in" }
+bimcraft-cloud = { path = "crates/cloud" }
 bimcraft-core = { path = "crates/core" }
 bimcraft-plugin = { path = "crates/plugin" }
 bimcraft-i18n = { path = "crates/i18n", default-features = false }
@@ -86,8 +90,22 @@ unimplemented = "deny"
 unreachable = "deny"
 dbg_macro = "warn"
 
-# The 3D view renders in software: build the core optimised in debug builds too, so it orbits smoothly.
-[profile.dev.package.bimcraft-core]
+# Keep dev builds of the large core crate fast and RAM-bounded; use `--release` or `--profile dev-opt` for optimized software 3D.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev-opt]
+inherits = "dev"
+opt-level = 2
+
+# Small leaf geometry/I/O crates stay fast to compile even at opt-level = 2.
+[profile.dev.package.bimcraft-geom]
+opt-level = 2
+[profile.dev.package.bimcraft-dxf]
+opt-level = 2
+[profile.dev.package.bimcraft-cloud]
+opt-level = 2
+[profile.dev.package.bimcraft-mesh-in]
 opt-level = 2
 
 # The Revit reader inflates and scans tens of megabytes per file, which its real-file tests do over and over.

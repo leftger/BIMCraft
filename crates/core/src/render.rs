@@ -48,8 +48,7 @@ mod spots;
 pub use again::PlanKept;
 pub use spots::leader_end;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Rgb(pub u8, pub u8, pub u8);
+pub use crate::geom::Rgb;
 
 pub const PAPER: Rgb = Rgb(255, 255, 255);
 /// Wall poché, the grey of cut walls.

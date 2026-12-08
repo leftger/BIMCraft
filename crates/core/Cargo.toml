@@ -11,6 +11,10 @@ workspace = true
 
 [dependencies]
 bimcraft-i18n = { workspace = true }
+bimcraft-geom = { workspace = true }
+bimcraft-dxf = { workspace = true }
+bimcraft-mesh-in = { workspace = true }
+bimcraft-cloud = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tiny-skia = { workspace = true }
