@@ -2,7 +2,8 @@
 use super::*;
 
 impl BimApp {
-    pub fn new(session: Session) -> BimApp {
+    pub fn new(mut session: Session) -> BimApp {
+        bimcraft_capture::register(&mut session);
         let first = Sheet::Plan(session.model.levels().first().map_or(0, |(id, _)| *id));
         let units = session.model.units;
         let app = BimApp {

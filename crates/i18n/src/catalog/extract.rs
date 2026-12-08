@@ -177,6 +177,9 @@ pub fn extract(root: &Path, domain: &str) -> Result<Document, String> {
         if root.join("crates/geo/src").is_dir() {
             sources(&root.join("crates/geo/src"), &mut paths)?;
         }
+        if root.join("crates/capture/src").is_dir() {
+            sources(&root.join("crates/capture/src"), &mut paths)?;
+        }
     }
     let mut entries = Entries::new();
     for path in paths {

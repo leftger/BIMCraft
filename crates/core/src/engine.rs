@@ -576,9 +576,10 @@ impl Session {
         self.external.retain(|c| c.plugin != plugin);
     }
 
-    /// Takes out every command from outside, as a plugin folder is read again.
+    /// Takes out every command from outside plugins, as a plugin folder is read again.
+    /// Built-in extension commands (whose `plugin` is empty) are kept.
     pub fn clear_external(&mut self) {
-        self.external.clear();
+        self.external.retain(|c| c.plugin.is_empty());
     }
 
     /// The commands from outside, as a front end lists them.
@@ -870,6 +871,21 @@ impl Session {
                 }
                 Ok(v)
             }
+        }
+    }
+
+    /// Records an undo step from `before` to the current model when `before` differs from `self.model`.
+    /// Used by extension crates registering undoable [`ExternalCommand`]s.
+    pub fn record_undo(&mut self, label: &str, before: Arc<Model>) {
+        if !Arc::ptr_eq(&before, &self.model) {
+            let step = self.stamped(Step { checked: false, ..Step::new(label, &before, &self.model) });
+            before.derived.forget();
+            self.undo.push((step, before));
+            if self.undo.len() > UNDO_LIMIT {
+                self.undo.remove(0);
+                self.dropped += 1;
+            }
+            self.redo.clear();
         }
     }
 

@@ -3,17 +3,23 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use super::{
-    Cad, CadImport, Cloud, Colors, Component, Element, Guid, Id, MAX_TEXT, Model, Motion, P2, PointCloud, R, Session, Toposolid, Value,
-    bad, flag_or, id_opt, json, level_param, lift, mesh_colours, mesh_forms, mesh_origin, micron, num, only, point_opt, relocate, string,
+use bimcraft_cloud::{self as cloud, Cloud, MAX_CLOUD_POINTS, MAX_CLOUDS};
+use bimcraft_core::cad::{Cad, Colors, MAX_CADS, MAX_HELD};
+use bimcraft_core::cmd_helpers::{
+    Motion, bad, flag_or, id_opt, level_param, lift, mesh_colours, mesh_forms, mesh_origin, micron, num, only, point_opt, relocate, string,
     type_param,
 };
-use crate::cad::{MAX_CADS, MAX_HELD};
-use crate::capture::{self, CAPTURE_PREFIX, CaptureGroup, CaptureManifest, DEVIATION_PREFIX, DeviationOptions, OdmOptions};
-use crate::cloud::{self, MAX_CLOUD_POINTS, MAX_CLOUDS};
-use crate::family::{Category, Family, MAX_FORMS};
-use crate::mesh_in;
-use crate::model::Shape;
+use bimcraft_core::engine::{ExternalCommand, Session};
+use bimcraft_core::family::{Category, Family, MAX_FORMS};
+use bimcraft_core::model::{CadImport, Component, Element, Guid, Id, MAX_TEXT, Model, PointCloud, Shape, ShapePoint, Toposolid};
+use bimcraft_geom::P2;
+use bimcraft_i18n::ui_msg;
+use bimcraft_mesh_in as mesh_in;
+use serde_json::{Value, json};
+
+use crate::{self as capture, CAPTURE_PREFIX, CaptureGroup, CaptureManifest, DEVIATION_PREFIX, DeviationOptions, OdmOptions};
+
+type R = Result<Value, String>;
 
 const DEFAULT_MAX_TERRAIN: usize = 1_500;
 const DEFAULT_MAX_SAMPLES: usize = 200_000;
@@ -112,8 +118,8 @@ fn insert_capture_toposolid(
 ) -> Option<Id> {
     let boundary = capture::terrain_boundary(terrain_points, 250.0)?;
     let base = m.elevation(level) + offset;
-    let points: Vec<crate::model::ShapePoint> =
-        terrain_points.iter().map(|&[x, y, z]| crate::model::ShapePoint { at: P2(x, y), z: z - base, ..Default::default() }).collect();
+    let points: Vec<ShapePoint> =
+        terrain_points.iter().map(|&[x, y, z]| ShapePoint { at: P2(x, y), z: z - base, ..Default::default() }).collect();
     let solid = Toposolid {
         type_name,
         level,
@@ -235,7 +241,7 @@ fn seat_group_now(c: &str, s: &mut Session, capture_name: &str, sp: SeatParams) 
 }
 
 /// `import_capture`: imports a `homemaker.capture` schema-1 bundle (Kinect or ODM bundle directory).
-pub(super) fn import_capture(s: &mut Session, p: &Value) -> R {
+pub fn import_capture(s: &mut Session, p: &Value) -> R {
     const C: &str = "import_capture";
     only(C, p, &["path", "name", "level", "at", "offset", "angle", "terrain", "cloud", "mesh", "spacing", "max_terrain_points", "seat"])?;
     let raw_path = string(C, p, "path")?.ok_or_else(|| bad(C, "`path` is required: a capture bundle directory or capture.json"))?;
@@ -261,7 +267,7 @@ pub(super) fn import_capture(s: &mut Session, p: &Value) -> R {
         let plan_path = capture::resolve_artifact(&bundle_dir, rel).map_err(|e| bad(C, e))?;
         if plan_path.is_file() {
             let bytes =
-                capture::read_capped(&plan_path, crate::dxf::MAX_BYTES).map_err(|e| bad(C, format!("{}: {e}", plan_path.display())))?;
+                capture::read_capped(&plan_path, bimcraft_dxf::MAX_BYTES).map_err(|e| bad(C, format!("{}: {e}", plan_path.display())))?;
             Some((plan_path, bytes))
         } else {
             None
@@ -353,7 +359,7 @@ pub(super) fn import_capture(s: &mut Session, p: &Value) -> R {
 }
 
 /// `import_odm`: imports an OpenDroneMap / WebODM photogrammetry OBJ (file, directory, or zip).
-pub(super) fn import_odm(s: &mut Session, p: &Value) -> R {
+pub fn import_odm(s: &mut Session, p: &Value) -> R {
     const C: &str = "import_odm";
     only(
         C,
@@ -494,7 +500,7 @@ pub(super) fn import_odm(s: &mut Session, p: &Value) -> R {
 }
 
 /// `captures`: lists all imported reality captures and the authored building footprint.
-pub(super) fn captures(s: &mut Session, p: &Value) -> R {
+pub fn captures(s: &mut Session, p: &Value) -> R {
     const C: &str = "captures";
     only(C, p, &[])?;
     let groups = capture::list_captures(&s.model);
@@ -525,7 +531,7 @@ pub(super) fn captures(s: &mut Session, p: &Value) -> R {
 }
 
 /// `align_capture`: translates, rotates, and/or places a capture under the building footprint (Move House).
-pub(super) fn align_capture(s: &mut Session, p: &Value) -> R {
+pub fn align_capture(s: &mut Session, p: &Value) -> R {
     const C: &str = "align_capture";
     only(C, p, &["capture", "dx", "dy", "dz", "angle", "about", "place_at", "seat", "percentile", "keep_terrain", "level"])?;
     let req_name = string(C, p, "capture")?;
@@ -599,7 +605,7 @@ pub(super) fn align_capture(s: &mut Session, p: &Value) -> R {
 }
 
 /// `seat_capture`: seats a capture vertically so local ground under the building footprint meets the level.
-pub(super) fn seat_capture(s: &mut Session, p: &Value) -> R {
+pub fn seat_capture(s: &mut Session, p: &Value) -> R {
     const C: &str = "seat_capture";
     only(C, p, &["capture", "level", "percentile", "margin", "cell", "keep_terrain"])?;
     let req_name = string(C, p, "capture")?;
@@ -623,7 +629,7 @@ pub(super) fn seat_capture(s: &mut Session, p: &Value) -> R {
 
 /// `capture_deviation`: compares a capture or point cloud against authored BIM geometry and optionally
 /// inserts a 3D RGB deviation heatmap `PointCloud` + exports `deviation.json` / `deviation-heatmap.ply`.
-pub(super) fn capture_deviation(s: &mut Session, p: &Value) -> R {
+pub fn capture_deviation(s: &mut Session, p: &Value) -> R {
     const C: &str = "capture_deviation";
     only(
         C,
@@ -793,4 +799,83 @@ fn sample_mesh_objects(objects: &[mesh_in::Object], max_samples: usize) -> Vec<[
         }
     }
     out
+}
+
+fn run_undoable(label: &'static str, f: fn(&mut Session, &Value) -> R) -> bimcraft_core::engine::ExternalRun {
+    Arc::new(move |s: &mut Session, p: &Value| {
+        let before = Arc::clone(&s.model);
+        let res = f(s, p)?;
+        s.record_undo(label, before);
+        Ok(res)
+    })
+}
+
+/// Registers the six reality-capture commands (`import_capture`, `import_odm`, `captures`,
+/// `align_capture`, `seat_capture`, `capture_deviation`) on `session`. Safe to call more than once.
+pub fn register(session: &mut Session) {
+    let cmds = [
+        ExternalCommand {
+            id: "import_capture".into(),
+            label: ui_msg!("Import Kinect Capture").into(),
+            aliases: Vec::new(),
+            params: "{path, name?, level?, at?: [x, y], offset?, angle?, terrain?, cloud?, mesh?, spacing?, max_terrain_points?, seat?}              brings in a Kinect / HomeMaker site-capture bundle (`capture.json` schema 1): `plan.dxf` as a snappable CAD              underlay, `ELEV` layer elevations as a Toposolid terrain (unless `terrain: false`), `cloud.ply` (converted from              Y-up metres to Z-up mm) as a PointCloud, and `mesh.glb` as a Generic Model mesh. `seat: true` seats local ground              to the level elevation"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: run_undoable(ui_msg!("Import Kinect Capture"), import_capture),
+        },
+        ExternalCommand {
+            id: "import_odm".into(),
+            label: ui_msg!("Import ODM Scan").into(),
+            aliases: Vec::new(),
+            params: "{path, name?, level?, at?: [x, y], offset?, angle?, scale?, units?, up?, slice_height?, floor_height?,              ground_band?, terrain_step?, ground_percentile?, ground_zero?, terrain?, cloud?, mesh?, max_cloud_points?,              max_terrain_points?, seat?, save?} brings in an OpenDroneMap / WebODM photogrammetry model (directory, `.obj`, or              `.zip` archive): drops unreferenced vertices, normalizes ground elevation at `ground_percentile` (default 1%),              slices horizontal `WALL`/`FLOOR` plan lines into a snappable CAD underlay, samples ground-band `Toposolid`              terrain, imports the 3D surface mesh, and samples texture-colored RGB points into a PointCloud. Optional `save`              writes a HomeMaker-compatible capture bundle directory"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: run_undoable(ui_msg!("Import ODM Scan"), import_odm),
+        },
+        ExternalCommand {
+            id: "captures".into(),
+            label: ui_msg!("List Captures").into(),
+            aliases: Vec::new(),
+            params: "{} lists imported Kinect / ODM reality capture groups (plan CAD, point cloud, mesh, terrain, and deviation              heatmap IDs), their XY bounds, and the authored building footprint"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: Arc::new(captures),
+        },
+        ExternalCommand {
+            id: "align_capture".into(),
+            label: ui_msg!("Align Capture").into(),
+            aliases: Vec::new(),
+            params: "{capture?, dx?, dy?, dz?, angle?, about?: [x, y], place_at?: [x, y], seat?, percentile?, keep_terrain?, level?}              moves and/or rotates all elements of an imported reality capture together (CAD plan, point cloud, mesh, and              terrain) without moving the authored building. `place_at` shifts the capture so that scan point lands under the              building footprint center (Move House); `seat: true` auto-seats ground vertically"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: run_undoable(ui_msg!("Align Capture"), align_capture),
+        },
+        ExternalCommand {
+            id: "seat_capture".into(),
+            label: ui_msg!("Seat Capture").into(),
+            aliases: Vec::new(),
+            params: "{capture?, level?, percentile?, margin?, cell?, keep_terrain?} samples imported capture ground elevation beneath              the authored building footprint and shifts the capture vertically so local ground sits at the level elevation              without moving the building"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: run_undoable(ui_msg!("Seat Capture"), seat_capture),
+        },
+        ExternalCommand {
+            id: "capture_deviation".into(),
+            label: ui_msg!("Capture Deviation").into(),
+            aliases: Vec::new(),
+            params: "{capture?, cloud_id?, path?, tolerance?, max_distance?, max_samples?, heatmap?, include_toposolid?, level?, save?}              computes as-built deviation distances from a capture, point cloud, or external scan file against the authored BIM              model (mean, p50, p95, max, % within tolerance, histogram, and top 20 worst elements). With `heatmap: true`              (default), inserts a color-coded 3D RGB deviation heatmap PointCloud; optional `save` directory writes              `deviation.json` and `deviation-heatmap.ply`"
+                .into(),
+            menu: None,
+            plugin: String::new(),
+            run: run_undoable(ui_msg!("Capture Deviation"), capture_deviation),
+        },
+    ];
+    for cmd in cmds {
+        let _ = session.register(cmd);
+    }
 }

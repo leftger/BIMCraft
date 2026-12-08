@@ -12,7 +12,22 @@
 //! A PDF is hostile: its file is held to [`MAX_BYTES`], a page it hasn't is refused, and what can't be read says so. An
 //! encrypted PDF isn't read.
 
-use crate::texture::{MAX_PLACED_SIDE, Picture};
+pub mod system;
+pub use hayro;
+
+fn base64(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = chunk.iter().enumerate().fold(0u32, |n, (i, b)| n | u32::from(*b) << (16 - 8 * i));
+        for i in 0..4 {
+            out.push(if i <= chunk.len() { char::from(ALPHABET[(n >> (18 - 6 * i) & 63) as usize]) } else { '=' });
+        }
+    }
+    out
+}
+
+use bimcraft_texture::{MAX_PLACED_SIDE, Picture};
 
 /// The largest PDF read, bytes.
 pub const MAX_BYTES: u64 = 64 << 20;
@@ -483,7 +498,7 @@ fn interpreter(missing: &Missing) -> hayro::hayro_interpret::InterpreterSettings
     let carried = s.font_resolver.clone();
     let missing = missing.clone();
     s.font_resolver = std::sync::Arc::new(move |q: &FontQuery| {
-        if let Some(found) = system_font(crate::text::system::index(), q) {
+        if let Some(found) = system_font(crate::system::index(), q) {
             return Some(found);
         }
         if let FontQuery::Fallback(f) = q
@@ -524,7 +539,7 @@ pub fn family_of(name: &str) -> String {
 }
 
 /// A family of `index` by `name`, its case, spaces and punctuation aside (`DejaVuSans` is DejaVu Sans).
-fn family<'i>(index: &'i crate::text::system::Index, name: &str) -> Option<&'i [crate::text::system::SystemFace]> {
+fn family<'i>(index: &'i crate::system::Index, name: &str) -> Option<&'i [crate::system::SystemFace]> {
     let bare = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
     let want = bare(name);
     if want.is_empty() {
@@ -537,7 +552,7 @@ fn family<'i>(index: &'i crate::text::system::Index, name: &str) -> Option<&'i [
 /// (`text::system::substitutes`), the face nearest its weight and slant. Symbol and Zapf Dingbats are left to hayro's own,
 /// whose letters are where a PDF expects them.
 pub fn system_font(
-    index: &crate::text::system::Index,
+    index: &crate::system::Index,
     q: &hayro::hayro_interpret::font::FontQuery,
 ) -> Option<(hayro::hayro_interpret::font::FontData, u32)> {
     use hayro::hayro_interpret::font::FontQuery;
@@ -559,7 +574,7 @@ pub fn system_font(
         }
     };
     let faces = names.iter().find_map(|n| {
-        let alike = crate::text::system::substitutes(n).iter().copied();
+        let alike = crate::system::substitutes(n).iter().copied();
         std::iter::once(n.as_str()).chain(alike).find_map(|n| family(index, n))
     })?;
     let want: i32 = if bold { 700 } else { 400 };
@@ -569,7 +584,7 @@ pub fn system_font(
             + if f.width == 5 { 0 } else { 300 }
             + if f.variable && bold { 150 } else { 0 }
     })?;
-    let bytes = crate::text::system::load(&face.path)?;
+    let bytes = crate::system::load(&face.path)?;
     Some((bytes, face.index))
 }
 
@@ -611,7 +626,7 @@ impl PdfDoc {
         let bytes = std::sync::Arc::new(bytes);
         let drawing = drawing(bytes.to_vec(), usize::try_from(page).unwrap_or(usize::MAX))?;
         Ok(PdfDoc {
-            source: source.chars().take(crate::model::MAX_TEXT).collect(),
+            source: source.chars().take(crate::system::MAX_TEXT).collect(),
             page,
             bytes,
             drawing: std::sync::Arc::new(drawing),
@@ -641,7 +656,7 @@ impl PdfDoc {
         self.packed.get_or_init(|| PdfFile {
             source: self.source.clone(),
             page: self.page,
-            pdf: crate::commands::base64(&crate::cloud::deflate(&self.bytes)),
+            pdf: base64(&bimcraft_cloud::deflate(&self.bytes)),
         })
     }
 }
@@ -656,7 +671,7 @@ impl<'de> serde::Deserialize<'de> for PdfDoc {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<PdfDoc, D::Error> {
         let f = PdfFile::deserialize(d)?;
         let most = usize::try_from(MAX_BYTES).unwrap_or(usize::MAX);
-        let bytes = crate::cloud::inflate_of("a PDF", &f.pdf, most).map_err(serde::de::Error::custom)?;
+        let bytes = bimcraft_cloud::inflate_of("a PDF", &f.pdf, most).map_err(serde::de::Error::custom)?;
         let doc = PdfDoc::new(&f.source, bytes, f.page).map_err(|e| serde::de::Error::custom(format!("PDF `{}`: {e}", f.source)))?;
         let _ = doc.packed.set(f);
         Ok(doc)

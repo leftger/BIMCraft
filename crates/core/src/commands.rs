@@ -44,7 +44,6 @@ use crate::{pdf, render, schedule, sheet, snap, stairs, view3d};
 
 mod arch_elements;
 mod bars;
-mod capture;
 mod carrier;
 mod catalogue;
 mod graphics_checks;
@@ -69,6 +68,7 @@ pub(crate) use arch_elements::{endpoint_near_everywhere, reference_near_everywhe
 pub(crate) use graphics_checks::delete_elements;
 #[allow(unused_imports)]
 use graphics_checks::*;
+pub use graphics_checks::{mesh_colours, mesh_forms, mesh_origin};
 pub use imports_topo::opening_of;
 #[allow(unused_imports)]
 use imports_topo::*;
@@ -76,12 +76,14 @@ use imports_topo::*;
 use io_session::*;
 pub use io_session::{base64, read_project};
 pub(crate) use io_session::{new_at, open_at, save_at};
+pub use manage_styles::only;
 #[allow(unused_imports)]
 use manage_styles::*;
-pub(crate) use manage_styles::{name_param, only, rename_entry};
+pub(crate) use manage_styles::{name_param, rename_entry};
 #[allow(unused_imports)]
 use modify_ops::*;
-pub(crate) use modify_ops::{Motion, delete_ids, micron, move_by, transform, transformed};
+pub use modify_ops::{Motion, lift, micron, relocate};
+pub(crate) use modify_ops::{delete_ids, move_by, transform, transformed};
 #[allow(unused_imports)]
 use structure_stairs::*;
 pub use structure_stairs::{command_of, roof_footprint, run_category_of, runs_of};
@@ -517,70 +519,6 @@ pub static ALL: &[Command] = &[
          what tells a contour map",
         import_cad,
         Files::Read,
-    ),
-    edit_files(
-        "import_capture",
-        ui_msg!("Import Kinect Capture"),
-        &[],
-        "{path, name?, level?, at?: [x, y], offset?, angle?, terrain?, cloud?, mesh?, spacing?, max_terrain_points?, seat?} \
-         brings in a Kinect / HomeMaker site-capture bundle (`capture.json` schema 1): `plan.dxf` as a snappable CAD \
-         underlay, `ELEV` layer elevations as a Toposolid terrain (unless `terrain: false`), `cloud.ply` (converted from \
-         Y-up metres to Z-up mm) as a PointCloud, and `mesh.glb` as a Generic Model mesh. `seat: true` seats local ground \
-         to the level elevation",
-        capture::import_capture,
-        Files::Read,
-    ),
-    edit_files(
-        "import_odm",
-        ui_msg!("Import ODM Scan"),
-        &[],
-        "{path, name?, level?, at?: [x, y], offset?, angle?, scale?, units?, up?, slice_height?, floor_height?, \
-         ground_band?, terrain_step?, ground_percentile?, ground_zero?, terrain?, cloud?, mesh?, max_cloud_points?, \
-         max_terrain_points?, seat?, save?} brings in an OpenDroneMap / WebODM photogrammetry model (directory, `.obj`, or \
-         `.zip` archive): drops unreferenced vertices, normalizes ground elevation at `ground_percentile` (default 1%), \
-         slices horizontal `WALL`/`FLOOR` plan lines into a snappable CAD underlay, samples ground-band `Toposolid` \
-         terrain, imports the 3D surface mesh, and samples texture-colored RGB points into a PointCloud. Optional `save` \
-         writes a HomeMaker-compatible capture bundle directory",
-        capture::import_odm,
-        Files::Conditional,
-    ),
-    other(
-        "captures",
-        ui_msg!("List Captures"),
-        "{} lists imported Kinect / ODM reality capture groups (plan CAD, point cloud, mesh, terrain, and deviation \
-         heatmap IDs), their XY bounds, and the authored building footprint",
-        capture::captures,
-    ),
-    edit(
-        "align_capture",
-        ui_msg!("Align Capture"),
-        &[],
-        "{capture?, dx?, dy?, dz?, angle?, about?: [x, y], place_at?: [x, y], seat?, percentile?, keep_terrain?, level?} \
-         moves and/or rotates all elements of an imported reality capture together (CAD plan, point cloud, mesh, and \
-         terrain) without moving the authored building. `place_at` shifts the capture so that scan point lands under the \
-         building footprint center (Move House); `seat: true` auto-seats ground vertically",
-        capture::align_capture,
-    ),
-    edit(
-        "seat_capture",
-        ui_msg!("Seat Capture"),
-        &[],
-        "{capture?, level?, percentile?, margin?, cell?, keep_terrain?} samples imported capture ground elevation beneath \
-         the authored building footprint and shifts the capture vertically so local ground sits at the level elevation \
-         without moving the building",
-        capture::seat_capture,
-    ),
-    edit_files(
-        "capture_deviation",
-        ui_msg!("Capture Deviation"),
-        &[],
-        "{capture?, cloud_id?, path?, tolerance?, max_distance?, max_samples?, heatmap?, include_toposolid?, level?, save?} \
-         computes as-built deviation distances from a capture, point cloud, or external scan file against the authored BIM \
-         model (mean, p50, p95, max, % within tolerance, histogram, and top 20 worst elements). With `heatmap: true` \
-         (default), inserts a color-coded 3D RGB deviation heatmap PointCloud; optional `save` directory writes \
-         `deviation.json` and `deviation-heatmap.ply`",
-        capture::capture_deviation,
-        Files::Conditional,
     ),
     edit_files(
         "image",
@@ -4534,7 +4472,7 @@ pub static ALL: &[Command] = &[
 /// is cut, and says by how much.
 const MAX_MESSAGE: usize = 2000;
 
-pub(crate) fn bad(cmd: &str, msg: impl std::fmt::Display) -> String {
+pub fn bad(cmd: &str, msg: impl std::fmt::Display) -> String {
     let text = format!("{cmd}: {msg}");
     match text.char_indices().nth(MAX_MESSAGE) {
         Some((cut, _)) => format!("{}… ({} more characters)", &text[..cut], text[cut..].chars().count()),
@@ -4555,7 +4493,7 @@ fn point(v: &Value) -> Option<P2> {
     (p.is_finite() && p.0.abs() <= MAX_COORD && p.1.abs() <= MAX_COORD).then_some(p)
 }
 
-pub(crate) fn point_opt(c: &str, p: &Value, key: &str) -> Result<Option<P2>, String> {
+pub fn point_opt(c: &str, p: &Value, key: &str) -> Result<Option<P2>, String> {
     match p.get(key) {
         v if absent(v) => Ok(None),
         Some(v) => point(v).map(Some).ok_or_else(|| bad(c, format!("`{key}` must be a point [x, y] in mm, got {v}"))),
@@ -4590,7 +4528,7 @@ fn points3(c: &str, p: &Value, key: &str) -> Result<Vec<[f64; 3]>, String> {
     a.iter().map(|v| point3(v).ok_or_else(|| bad(c, format!("`{key}`: {v} is not a point [x, y, z] in mm")))).collect()
 }
 
-pub(crate) fn num(c: &str, p: &Value, key: &str) -> Result<Option<f64>, String> {
+pub fn num(c: &str, p: &Value, key: &str) -> Result<Option<f64>, String> {
     match p.get(key) {
         v if absent(v) => Ok(None),
         Some(v) => v
@@ -4630,11 +4568,11 @@ pub(crate) fn optional_flag(c: &str, p: &Value, key: &str) -> Result<Option<bool
 }
 
 /// [`flag`], `or` where it isn't given.
-fn flag_or(c: &str, p: &Value, key: &str, or: bool) -> Result<bool, String> {
+pub fn flag_or(c: &str, p: &Value, key: &str, or: bool) -> Result<bool, String> {
     if absent(p.get(key)) { Ok(or) } else { flag(c, p, key) }
 }
 
-pub(crate) fn string(c: &str, p: &Value, key: &str) -> Result<Option<String>, String> {
+pub fn string(c: &str, p: &Value, key: &str) -> Result<Option<String>, String> {
     match p.get(key) {
         v if absent(v) => Ok(None),
         Some(Value::String(s)) if s.chars().count() <= MAX_TEXT => Ok(Some(s.clone())),
@@ -4682,7 +4620,7 @@ fn ids_param_with_limit(c: &str, m: &Model, p: &Value, limit: usize) -> Result<V
 }
 
 /// `key`, an element by its id or its GUID, if given: as its GUID, or as the id given until the model resolves it.
-fn id_opt(c: &str, p: &Value, key: &str) -> Result<Option<Guid>, String> {
+pub fn id_opt(c: &str, p: &Value, key: &str) -> Result<Option<Guid>, String> {
     match p.get(key) {
         v if absent(v) => Ok(None),
         Some(v) => {
@@ -4703,7 +4641,7 @@ fn count_opt(c: &str, p: &Value, key: &str, default: usize) -> Result<usize, Str
 }
 
 /// `level` by name, id or GUID, as its GUID; the lowest level when not given. A plan view of a level names the level too.
-pub(crate) fn level_param(c: &str, m: &Model, p: &Value, key: &str) -> Result<Guid, String> {
+pub fn level_param(c: &str, m: &Model, p: &Value, key: &str) -> Result<Guid, String> {
     plan_param(c, m, p, key).map(|(level, _)| level)
 }
 
@@ -4782,7 +4720,7 @@ pub(crate) fn view_param(c: &str, m: &Model, p: &Value, sheets: bool) -> Result<
 
 /// `type`, or the category's default ([`Model::default_type`]) when not given. [`Model::check`]
 /// reports a name that doesn't exist, listing the ones that do.
-fn type_param(c: &str, p: &Value, m: &Model, category: &str) -> Result<String, String> {
+pub fn type_param(c: &str, p: &Value, m: &Model, category: &str) -> Result<String, String> {
     match string(c, p, "type")? {
         Some(n) => Ok(n),
         None => m.default_type(category).map(String::from).ok_or_else(|| bad(c, "the model has no types for this")),

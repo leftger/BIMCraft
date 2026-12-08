@@ -478,6 +478,7 @@ name = "bimcraft"
 version = "0.12.0"
 dependencies = [
  "bimcraft-assistant",
+ "bimcraft-capture",
  "bimcraft-core",
  "bimcraft-cowork",
  "bimcraft-dwg",
@@ -509,9 +510,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-capture"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-cloud",
+ "bimcraft-core",
+ "bimcraft-dxf",
+ "bimcraft-geom",
+ "bimcraft-i18n",
+ "bimcraft-mesh-in",
+ "bimcraft-texture",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tiny-skia",
+ "zip",
+ "zune-jpeg",
+]
+
+[[package]]
 name = "bimcraft-cli"
 version = "0.12.0"
 dependencies = [
+ "bimcraft-capture",
  "bimcraft-core",
  "bimcraft-dwg",
  "bimcraft-plugin",
@@ -545,12 +567,12 @@ dependencies = [
  "bimcraft-i18n",
  "bimcraft-mesh-in",
  "bimcraft-office",
+ "bimcraft-pdf-in",
  "bimcraft-texture",
  "cap",
  "encoding_rs",
  "flate2",
  "getrandom 0.3.4",
- "hayro",
  "jpeg-encoder",
  "jxl-oxide",
  "krilla",
@@ -643,6 +665,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-pdf-in"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-cloud",
+ "bimcraft-texture",
+ "hayro",
+ "serde",
+ "ttf-parser",
+]
+
+[[package]]
 name = "bimcraft-plugin"
 version = "0.12.0"
 dependencies = [
@@ -696,22 +729,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-ui-base"
+version = "0.12.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "rayon",
+ "serde_json",
+]
+
+[[package]]
 name = "bimcraft-ui-egui"
 version = "0.12.0"
 dependencies = [
  "bimcraft-assistant",
+ "bimcraft-capture",
  "bimcraft-core",
  "bimcraft-cowork",
  "bimcraft-i18n",
  "bimcraft-plugin",
  "bimcraft-pyaddins",
+ "bimcraft-ui-base",
+ "bimcraft-ui-gpu",
  "bimcraft-update",
  "bytemuck",
  "eframe",
  "egui",
  "egui-winit",
  "egui_kittest",
- "hidapi",
  "image",
  "log",
  "pollster 1.0.1",
@@ -722,6 +767,23 @@ dependencies = [
  "serde_json",
  "softbuffer",
  "sys-locale",
+ "tempfile",
+]
+
+[[package]]
+name = "bimcraft-ui-gpu"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-core",
+ "bytemuck",
+ "eframe",
+ "egui",
+ "hidapi",
+ "image",
+ "log",
+ "pollster 1.0.1",
+ "rayon",
+ "serde_json",
  "tempfile",
 ]
 

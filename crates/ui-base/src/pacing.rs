@@ -188,9 +188,9 @@ pub struct Pacer {
     /// The time between frames, and when the monitor was last asked.
     every: Option<(Duration, Instant)>,
     /// The present mode is set once the card is known.
-    pub(crate) configured: bool,
+    pub configured: bool,
     /// What the frame before waited, and this one: eframe counts a frame's wait in its `cpu_usage`, which the benchmark leaves out.
-    pub(crate) slept: (Duration, Duration),
+    pub slept: (Duration, Duration),
 }
 
 impl Pacer {

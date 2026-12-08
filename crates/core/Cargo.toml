@@ -18,6 +18,7 @@ bimcraft-cloud = { workspace = true }
 bimcraft-geo = { workspace = true }
 bimcraft-office = { workspace = true }
 bimcraft-texture = { workspace = true }
+bimcraft-pdf-in = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tiny-skia = { workspace = true }
@@ -27,7 +28,6 @@ zune-jpeg = { workspace = true }
 zune-jpegxl = { workspace = true }
 zune-core = { workspace = true }
 jpeg-encoder = { workspace = true }
-hayro = { workspace = true }
 encoding_rs = { workspace = true }
 getrandom = { workspace = true }
 tempfile = { workspace = true }

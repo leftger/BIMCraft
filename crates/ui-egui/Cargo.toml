@@ -12,6 +12,9 @@ workspace = true
 [dependencies]
 bimcraft-i18n = { workspace = true }
 bimcraft-core = { workspace = true }
+bimcraft-capture = { workspace = true }
+bimcraft-ui-base = { workspace = true }
+bimcraft-ui-gpu = { workspace = true }
 bimcraft-plugin = { workspace = true }
 bimcraft-update = { workspace = true }
 bimcraft-assistant = { workspace = true }
@@ -32,10 +35,6 @@ bytemuck = { version = "1", features = ["derive"] }
 rfd = { workspace = true }
 sys-locale = { workspace = true }
 
-# The 3D mouse (`spacemouse.rs`), read from its HID reports through hidapi's own Windows backend: pure Rust, MIT.
-[target.'cfg(windows)'.dependencies]
-hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
-
 [dev-dependencies]
 tempfile = { workspace = true }
 # `wgpu` lets a test render the window to a picture (looking at the result); `image` names the picture's type.
@@ -43,6 +42,7 @@ egui_kittest = { workspace = true, features = ["wgpu"] }
 image = { version = "0.25", default-features = false }
 bimcraft-update = { workspace = true, features = ["testing"] }
 bimcraft-assistant = { workspace = true, features = ["testing"] }
+bimcraft-ui-gpu = { workspace = true, features = ["testing"] }
 
 [build-dependencies]
 bimcraft-i18n = { workspace = true, features = ["catalog"] }

@@ -25,7 +25,9 @@ bimcraft-cloud = { path = "crates/cloud" }
 bimcraft-geo = { path = "crates/geo" }
 bimcraft-office = { path = "crates/office" }
 bimcraft-texture = { path = "crates/texture" }
+bimcraft-pdf-in = { path = "crates/pdf-in" }
 bimcraft-core = { path = "crates/core" }
+bimcraft-capture = { path = "crates/capture" }
 bimcraft-plugin = { path = "crates/plugin" }
 bimcraft-i18n = { path = "crates/i18n", default-features = false }
 serde = { version = "1", features = ["derive", "rc"] }
@@ -47,6 +49,8 @@ encoding_rs = "0.8"
 # Map projections (pure Rust PROJ.4) and EPSG's definitions, for coordinates' WGS84.
 proj4rs = { version = "0.3", default-features = false }
 crs-definitions = "0.6"
+bimcraft-ui-base = { path = "crates/ui-base" }
+bimcraft-ui-gpu = { path = "crates/ui-gpu" }
 bimcraft-ui-egui = { path = "crates/ui-egui" }
 bimcraft-update = { path = "crates/update" }
 # The assistant: an AI chat on the user's own key; the second code that reaches the network, desktop only.
@@ -132,4 +136,8 @@ opt-level = 2
 [profile.dev.package.bimcraft-office]
 opt-level = 2
 [profile.dev.package.bimcraft-texture]
+opt-level = 2
+[profile.dev.package.bimcraft-pdf-in]
+opt-level = 2
+[profile.dev.package.bimcraft-capture]
 opt-level = 2

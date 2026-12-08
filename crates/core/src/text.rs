@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
-pub mod system;
+pub use bimcraft_pdf_in::system;
 
 use crate::language::Language;
 
@@ -949,5 +949,28 @@ mod tests {
         // Two outlines wound the same way, overlapping, as a variable font's are: their union.
         let t = triangles(&[square(0.0, 10.0, true), square(5.0, 15.0, true)]);
         assert!((area(&t) - 175.0).abs() < 1e-3, "{}", area(&t));
+    }
+
+    #[test]
+    fn a_folder_of_fonts_is_listed_by_family_from_the_headers_and_a_broken_file_is_left_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let deep = dir.path().join("a").join("b");
+        std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(dir.path().join("Mono.TTF"), PLEX_MONO).unwrap();
+        std::fs::write(deep.join("sans.ttf"), PLEX_SANS).unwrap();
+        // Garbage, a header that promises too much, a collection that points nowhere, a file that isn't a font.
+        std::fs::write(dir.path().join("junk.ttf"), b"\x00\x01\x00\x00\xff\xff").unwrap();
+        let mut lying = PLEX_MONO[..64].to_vec();
+        lying[4..6].copy_from_slice(&[0xff, 0xff]);
+        std::fs::write(dir.path().join("lying.otf"), lying).unwrap();
+        std::fs::write(dir.path().join("c.ttc"), b"ttcf\x00\x01\x00\x00\xff\xff\xff\xff\x7f\xff\xff\xff").unwrap();
+        std::fs::write(dir.path().join("readme.txt"), b"not a font").unwrap();
+        let index = system::scan(&[dir.path().to_path_buf(), dir.path().join("missing")]);
+        assert_eq!(index.names(), ["IBM Plex Mono", "IBM Plex Sans"]);
+        let mono = &index.family("ibm plex MONO").unwrap()[0];
+        assert_eq!((mono.weight, mono.italic, mono.variable, mono.index), (400, false, false, 0));
+        assert!(index.family("IBM Plex Sans").unwrap()[0].variable, "Plex Sans varies its weight");
+        assert!(system::load(&mono.path).is_some_and(|b| b.len() == PLEX_MONO.len()));
+        assert!(system::load(&dir.path().join("missing.ttf")).is_none());
     }
 }

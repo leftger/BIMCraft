@@ -133,11 +133,11 @@ msgstr ""
 msgid "Copper"
 msgstr "Kupfer"
 
-#: crates/core/src/commands.rs:2847
+#: crates/core/src/commands.rs:2785
 msgid "Copy"
 msgstr "Kopie"
 
-#: crates/core/src/commands.rs:2856
+#: crates/core/src/commands.rs:2794
 msgid "Copy to Clipboard"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgstr ""
 msgid "Crosshatch"
 msgstr "Schraffur"
 
-#: crates/core/src/commands.rs:2866
+#: crates/core/src/commands.rs:2804
 msgid "Cut to Clipboard"
 msgstr ""
 
@@ -594,7 +594,7 @@ msgid "Membrane"
 msgstr "Membran"
 
 #: crates/core/src/commands/views_params.rs:2685
-#: crates/core/src/commands.rs:5526
+#: crates/core/src/commands.rs:5464
 #: crates/core/src/curtain.rs:135
 #: crates/core/src/family.rs:3651
 #: crates/core/src/model/queries.rs:647
@@ -682,7 +682,7 @@ msgstr ""
 msgid "Panel"
 msgstr ""
 
-#: crates/core/src/commands.rs:2874
+#: crates/core/src/commands.rs:2812
 msgid "Paste"
 msgstr ""
 
@@ -738,7 +738,7 @@ msgstr ""
 
 #: crates/core/src/commands/io_session.rs:56
 #: crates/core/src/commands/io_session.rs:91
-#: crates/core/src/engine.rs:1336
+#: crates/core/src/engine.rs:1352
 #: crates/core/src/title_starters.rs:35
 #: crates/core/src/title_starters.rs:55
 #: crates/core/src/title_starters.rs:75
@@ -1101,7 +1101,7 @@ msgstr ""
 msgid "WC"
 msgstr "WC"
 
-#: crates/core/src/commands.rs:652
+#: crates/core/src/commands.rs:590
 msgid "Wall"
 msgstr "Wand"
 

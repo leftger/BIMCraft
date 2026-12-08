@@ -1396,7 +1396,7 @@ pub(crate) fn rename_entry(m: &mut Model, kind: &LibKind, from: &str, to: &str) 
 }
 
 /// An error naming the first key of `p` that isn't one of `keys`, the ones command `c` takes.
-pub(crate) fn only(c: &str, p: &Value, keys: &[&str]) -> Result<(), String> {
+pub fn only(c: &str, p: &Value, keys: &[&str]) -> Result<(), String> {
     match p.as_object().and_then(|o| o.keys().find(|k| !keys.contains(&k.as_str()))) {
         Some(k) => Err(bad(c, format!("`{k}` isn't one of its parameters: {}", keys.join(", ")))),
         None => Ok(()),

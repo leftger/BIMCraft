@@ -10,6 +10,9 @@
 //!   which matches `plan.dxf` (`$INSUNITS = 4`, mm) and `mesh_in::y_up`.
 //! - OpenDroneMap / WebODM OBJ frame: right-handed Z-up in **metres** (`+X` east, `+Y` north, `+Z` up).
 
+pub mod commands;
+pub use commands::register;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Read, Write};
@@ -18,15 +21,15 @@ use std::path::{Component as PathComponent, Path, PathBuf};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::cloud::{self, MAX_CLOUD_POINTS, Scan};
-use crate::dxf::{Dxf, Shape as DxfShape};
-use crate::family::MAX_TRIANGLES;
-use crate::geom::P2;
-use crate::graphics::Look;
-use crate::ids::{Guid, Id};
-use crate::mesh_in::{Material as MeshMaterial, Object as MeshObject, Part as MeshPart};
-use crate::model::{Element, MAX_SHAPE_POINTS, Model};
-use crate::view3d::Scene;
+use bimcraft_cloud::{self as cloud, MAX_CLOUD_POINTS, Scan};
+use bimcraft_core::family::MAX_TRIANGLES;
+use bimcraft_core::graphics::Look;
+use bimcraft_core::ids::{Guid, Id};
+use bimcraft_core::model::{Element, MAX_SHAPE_POINTS, Model};
+use bimcraft_core::view3d::Scene;
+use bimcraft_dxf::{Dxf, Shape as DxfShape};
+use bimcraft_geom::P2;
+use bimcraft_mesh_in::{Material as MeshMaterial, Object as MeshObject, Part as MeshPart};
 
 pub const CAPTURE_KIND: &str = "homemaker.capture";
 pub const CAPTURE_SCHEMA: u32 = 1;
@@ -1330,7 +1333,7 @@ pub fn capture_bounds_xy(m: &Model, group: &CaptureGroup) -> Option<([f64; 2], [
             && let Some(cad) = m.cads.get(&ci.cad)
             && let Some([a, b]) = cad.bulk()
         {
-            let place = crate::model::cad_place(ci);
+            let place = bimcraft_core::model::cad_place(ci);
             for p in [a, b, P2(a.0, b.1), P2(b.0, a.1)] {
                 let w = place(p);
                 extend(w.0, w.1);
@@ -1922,7 +1925,7 @@ pub fn unique_capture_name(m: &Model, base: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::engine::Session;
+    use bimcraft_core::engine::Session;
     use serde_json::json;
 
     #[test]
@@ -1993,7 +1996,7 @@ mod tests {
         assert!(!loaded.terrain_points.is_empty());
         assert!(!loaded.objects.is_empty());
         assert!(loaded.cloud_scan.is_some());
-        let dxf = crate::dxf::read(&loaded.plan_dxf)?;
+        let dxf = bimcraft_dxf::read(&loaded.plan_dxf)?;
         assert!(dxf.entities.iter().any(|e| e.layer == "WALL"));
         assert!(dxf.entities.iter().any(|e| e.layer == "ELEV"));
         Ok(())
@@ -2002,6 +2005,7 @@ mod tests {
     #[test]
     fn deviation_measures_exact_wall_offset() -> Result<(), String> {
         let mut s = Session::new();
+        crate::register(&mut s);
         s.execute("wall", &json!({"points": [[0, 0], [4000, 0]], "height": 3000}))?;
         // Generic - 200mm wall spans y in [-100, +100].
         // Points at y = +100 (on face -> 0 mm) and y = +300 (200 mm off face).
@@ -2038,6 +2042,7 @@ mod tests {
 
         let bundle_dir = dir.path().join("kinect_bundle");
         let mut s = Session::new();
+        crate::register(&mut s);
         // Build a simple room matching the 4m x 4m box.
         s.execute("wall", &json!({"points": [[0, 0], [4000, 0], [4000, 4000], [0, 4000]], "closed": true, "height": 3000}))?;
 
@@ -2078,6 +2083,7 @@ mod tests {
 
         // 5. Re-import the exported Kinect/HomeMaker bundle into a clean session.
         let mut s2 = Session::new();
+        crate::register(&mut s2);
         let r2 = s2.execute("import_capture", &json!({"path": bundle_dir.to_string_lossy(), "name": "kinect1"}))?;
         assert_eq!(r2["capture"], "kinect1");
         assert!(r2["cad_id"].is_u64());

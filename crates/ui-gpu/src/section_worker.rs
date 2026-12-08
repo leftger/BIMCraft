@@ -6,7 +6,7 @@ use bimcraft_core::view3d::{Image, MAX_SIDE};
 use std::sync::Arc;
 
 #[derive(Clone)]
-pub(super) struct Request {
+pub struct Request {
     pub model: Arc<Model>,
     pub id: Id,
     pub view: Option<View>,
@@ -20,7 +20,7 @@ pub(super) struct Request {
 
 /// A graphics card to draw on, which a worker thread may hold.
 #[derive(Clone)]
-pub(super) struct Device {
+pub struct Device {
     pub device: eframe::egui_wgpu::wgpu::Device,
     pub queue: eframe::egui_wgpu::wgpu::Queue,
 }
@@ -38,7 +38,7 @@ impl Request {
     }
 }
 
-pub(super) struct Frame {
+pub struct Frame {
     pub request: Request,
     pub view: View,
     pub pixels: View,
@@ -51,7 +51,7 @@ pub(super) struct Frame {
 type Base = (Id, View, View, render::SectionOverlay, Option<Arc<Image>>);
 
 #[derive(Default)]
-pub(super) struct Renderer {
+pub struct Renderer {
     model: Option<Arc<Model>>,
     work: Option<Arc<render::SectionWork>>,
     base: Option<Base>,

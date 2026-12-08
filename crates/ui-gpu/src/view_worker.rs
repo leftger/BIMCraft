@@ -8,10 +8,10 @@ type Task = Box<dyn FnOnce() + Send>;
 
 /// Cooperative cancellation; identity also names a generation across counter wrap/undo.
 #[derive(Clone, Default)]
-pub(crate) struct Cancel(Arc<AtomicBool>);
+pub struct Cancel(Arc<AtomicBool>);
 
 impl Cancel {
-    pub(crate) fn cancelled(&self) -> bool {
+    pub fn cancelled(&self) -> bool {
         self.0.load(Ordering::Relaxed)
     }
     fn cancel(&self) {
@@ -76,13 +76,13 @@ struct State<I, O> {
     render: Option<Render<I, O>>,
 }
 
-pub(crate) struct Latest<I: Send + 'static, O: Send + 'static> {
+pub struct Latest<I: Send + 'static, O: Send + 'static> {
     state: Arc<Mutex<State<I, O>>>,
     wake: Arc<dyn Fn() + Send + Sync>,
 }
 
 impl<I: Send + 'static, O: Send + 'static> Latest<I, O> {
-    pub(crate) fn new(render: impl FnMut(I, &Cancel) -> Option<O> + Send + 'static, wake: impl Fn() + Send + Sync + 'static) -> Self {
+    pub fn new(render: impl FnMut(I, &Cancel) -> Option<O> + Send + 'static, wake: impl Fn() + Send + Sync + 'static) -> Self {
         Self {
             state: Arc::new(Mutex::new(State {
                 pending: None,
@@ -98,7 +98,7 @@ impl<I: Send + 'static, O: Send + 'static> Latest<I, O> {
 
     /// Replaces pending work immediately. A full shared queue retains only the latest
     /// input here; `start` retries on a later UI frame without blocking input handling.
-    pub(crate) fn request(&self, input: I) {
+    pub fn request(&self, input: I) {
         if let Ok(mut s) = self.state.lock() {
             s.current.cancel();
             s.current = Cancel::default();
@@ -108,19 +108,19 @@ impl<I: Send + 'static, O: Send + 'static> Latest<I, O> {
         }
     }
 
-    pub(crate) fn take_error(&self) -> Option<String> {
+    pub fn take_error(&self) -> Option<String> {
         self.state.lock().ok()?.error.take()
     }
 
-    pub(crate) fn busy(&self) -> bool {
+    pub fn busy(&self) -> bool {
         self.state.lock().is_ok_and(|s| s.running || s.pending.is_some())
     }
 
-    pub(crate) fn take(&self) -> Option<O> {
+    pub fn take(&self) -> Option<O> {
         self.state.lock().ok()?.ready.take()
     }
 
-    pub(crate) fn start(&self) -> Result<(), String> {
+    pub fn start(&self) -> Result<(), String> {
         let mut state = self.state.lock().map_err(|_| "view worker state is unavailable")?;
         if state.running || state.pending.is_none() {
             return Ok(());

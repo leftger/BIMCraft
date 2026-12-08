@@ -1,0 +1,17 @@
+[package]
+name = "bimcraft-pdf-in"
+description = "BIMCraft PDF page rasterizer, vector extractor, and system font index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bimcraft-cloud = { workspace = true }
+bimcraft-texture = { workspace = true }
+hayro = { workspace = true }
+serde = { workspace = true }
+ttf-parser = { workspace = true }

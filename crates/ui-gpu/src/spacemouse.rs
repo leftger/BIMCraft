@@ -94,7 +94,7 @@ fn normalized(share: f64) -> f64 {
 
 /// `cam` moved by `seconds` of `motion`, about the middle of the picture: X pans across, Z up and down and Y zooms, the twist
 /// (Rz) turns it about the vertical and the tilt (Rx) raises or lowers it, as dragging the model would.
-pub(crate) fn navigate(cam: Camera, motion: Motion, seconds: f64) -> Camera {
+pub fn navigate(cam: Camera, motion: Motion, seconds: f64) -> Camera {
     let s = if seconds.is_finite() { seconds.clamp(0.0, MAX_STEP) * SENSITIVITY } else { 0.0 };
     let ([x, y, z], [rx, _, rz]) = (motion.translation, motion.rotation);
     let middle = (f64::from(cam.width) / 2.0, f64::from(cam.height) / 2.0);
@@ -160,14 +160,14 @@ impl SpaceMouse {
     }
 
     /// The cap as of now, or None at rest or without a device.
-    pub(crate) fn motion(&self) -> Option<Motion> {
+    pub fn motion(&self) -> Option<Motion> {
         let motion = self.reading.lock().ok()?.motion(Instant::now());
         (!motion.at_rest()).then_some(motion)
     }
 
     /// A cap held at `shares` of full deflection (X, Y, Z, Rx, Ry, Rz) for the next hour, for a test.
-    #[cfg(test)]
-    pub(crate) fn held(shares: [f64; 6]) -> SpaceMouse {
+    #[cfg(any(test, feature = "testing"))]
+    pub fn held(shares: [f64; 6]) -> SpaceMouse {
         let at = Instant::now().checked_add(Duration::from_secs(3600));
         SpaceMouse { reading: Arc::new(Mutex::new(Reading { axes: shares, at: [at; 6] })) }
     }

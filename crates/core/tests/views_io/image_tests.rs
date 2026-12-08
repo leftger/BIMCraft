@@ -365,8 +365,8 @@ fn rings_filled_even_odd_are_wound_for_the_non_zero_rule() {
 
 #[test]
 fn a_fonts_family_is_read_from_its_postscript_name_and_found_on_the_computer() {
+    use bimcraft_core::pdf_in::hayro::hayro_interpret::font::{FallbackFontQuery, FontQuery, StandardFont};
     use bimcraft_core::pdf_in::{family_of, system_font};
-    use hayro::hayro_interpret::font::{FallbackFontQuery, FontQuery, StandardFont};
     assert_eq!(family_of("ArialMT"), "Arial");
     assert_eq!(family_of("ABCDEF+TimesNewRomanPS-BoldMT"), "Times New Roman");
     assert_eq!(family_of("Calibri,Bold"), "Calibri");

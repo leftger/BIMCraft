@@ -15,23 +15,23 @@ use bimcraft_core::snap::{Found, Kind};
 use bimcraft_core::walls::{self, Axis};
 
 /// How many temporary references a view keeps: the oldest goes when a fourth is marked.
-pub(crate) const CAP: usize = 3;
+pub const CAP: usize = 3;
 /// The pointer must rest this long before the ring starts: a fast sweep marks nothing.
-pub(crate) const DEAD: f64 = 0.15;
+pub const DEAD: f64 = 0.15;
 /// Then the ring fills over this long: 0.45 s in all.
-pub(crate) const FILL: f64 = 0.30;
+pub const FILL: f64 = 0.30;
 /// The ring's radius on screen, points.
-pub(crate) const RING: f32 = 9.0;
+pub const RING: f32 = 9.0;
 /// How far the pointer may drift while the ring fills, points: a `Nearest` point slides along its edge, and the hand
 /// trembles.
-pub(crate) const STILL: f32 = 4.0;
+pub const STILL: f32 = 4.0;
 /// How near the pointer a straight edge must pass to be the one `Q` marks, points.
-pub(crate) const REACH: f32 = 8.0;
+pub const REACH: f32 = 8.0;
 
 /// What the user marked: a point (a corner, a midpoint, a column's centre) or an edge (a wall's face or centre line, a
 /// detail line, a grid).
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum PinTarget {
+pub enum PinTarget {
     Point {
         at: P2,
         kind: Kind,
@@ -50,20 +50,20 @@ pub(crate) enum PinTarget {
 
 impl PinTarget {
     /// The element it is of, when it is one: two faces of a wall are two references of one element.
-    pub(crate) fn id(self) -> Option<Id> {
+    pub fn id(self) -> Option<Id> {
         match self {
             PinTarget::Point { id, .. } | PinTarget::Edge { id, .. } => id,
         }
     }
 
     /// Whether it is an edge rather than a point. A wall lends one edge pin, however many of its faces are marked.
-    pub(crate) fn is_edge(self) -> bool {
+    pub fn is_edge(self) -> bool {
         matches!(self, PinTarget::Edge { .. })
     }
 
     /// What identifies the target while the pointer rests on it: a point to the millimetre, an edge by its element and
     /// line, so a `Nearest` point sliding along its face does not restart the ring.
-    pub(crate) fn key(self) -> PinKey {
+    pub fn key(self) -> PinKey {
         match self {
             PinTarget::Point { at, kind, id } => {
                 PinKey::Point { x: (at.0 * 10.0).round() as i64, y: (at.1 * 10.0).round() as i64, kind: kind as u8, id }
@@ -74,7 +74,7 @@ impl PinTarget {
 
     /// The lines and directions it lends the guides. A point lends the directions of the walls and lines that meet
     /// there; an edge lends itself, and, marked at one of its ends, the wall it meets there too.
-    pub(crate) fn lines(self, m: &Model, level: Id, view: Guid) -> Vec<GuideSource> {
+    pub fn lines(self, m: &Model, level: Id, view: Guid) -> Vec<GuideSource> {
         match self {
             PinTarget::Point { at, .. } => connected(m, level, view, at, None),
             PinTarget::Edge { a, b, id, near, .. } => {
@@ -90,14 +90,14 @@ impl PinTarget {
 
 /// What the dwell compares from frame to frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum PinKey {
+pub enum PinKey {
     Point { x: i64, y: i64, kind: u8, id: Option<Id> },
     Edge { id: Option<Id>, face: Face },
 }
 
 /// A ring filling on the reference under the pointer.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Dwell {
+pub struct Dwell {
     pub key: PinKey,
     /// Where the pointer was when the ring started: it may drift [`STILL`] while the ring fills.
     pub from: (f32, f32),
@@ -109,26 +109,26 @@ pub(crate) struct Dwell {
 
 impl Dwell {
     /// How much of the ring is drawn, 0 to 1: nothing in the dead zone, then the fill.
-    pub(crate) fn progress(self, now: f64) -> f32 {
+    pub fn progress(self, now: f64) -> f32 {
         (((now - self.start - DEAD) / FILL).clamp(0.0, 1.0)) as f32
     }
 
     /// Whether the dead zone is over and the ring is to be drawn.
-    pub(crate) fn filling(self, now: f64) -> bool {
+    pub fn filling(self, now: f64) -> bool {
         now - self.start >= DEAD
     }
 }
 
 /// One marked reference and the lines it lends.
 #[derive(Clone, Debug)]
-pub(crate) struct Pin {
-    pub(crate) target: PinTarget,
-    pub(crate) lines: Vec<GuideSource>,
+pub struct Pin {
+    pub target: PinTarget,
+    pub lines: Vec<GuideSource>,
 }
 
 /// What marking did, for the status box.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Marked {
+pub enum Marked {
     /// A new reference, in a free place.
     New,
     /// The reference was marked already: it is cleared.
@@ -139,20 +139,20 @@ pub(crate) enum Marked {
 
 /// The marked references of each view, oldest first.
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Pins(BTreeMap<Id, Vec<Pin>>);
+pub struct Pins(BTreeMap<Id, Vec<Pin>>);
 
 impl Pins {
-    pub(crate) fn at(&self, view: Id) -> &[Pin] {
+    pub fn at(&self, view: Id) -> &[Pin] {
         self.0.get(&view).map_or(&[], Vec::as_slice)
     }
 
-    pub(crate) fn is_marked(&self, view: Id, target: PinTarget) -> bool {
+    pub fn is_marked(&self, view: Id, target: PinTarget) -> bool {
         self.at(view).iter().any(|p| p.target.key() == target.key())
     }
 
     /// Marks the target, or unmarks it when it is marked already. A wall lends one edge pin: marking another of its faces
     /// moves that pin rather than spending a second of the three. A fourth mark lets the oldest go.
-    pub(crate) fn toggle(&mut self, view: Id, target: PinTarget, lines: Vec<GuideSource>) -> Marked {
+    pub fn toggle(&mut self, view: Id, target: PinTarget, lines: Vec<GuideSource>) -> Marked {
         let list = self.0.entry(view).or_default();
         if let Some(i) = list.iter().position(|p| p.target.key() == target.key()) {
             list.remove(i);
@@ -173,7 +173,7 @@ impl Pins {
         if moved { Marked::Moved } else { Marked::New }
     }
 
-    pub(crate) fn clear(&mut self) {
+    pub fn clear(&mut self) {
         self.0.clear();
     }
 }
@@ -197,15 +197,7 @@ fn point_kind(kind: Kind) -> bool {
 /// The reference under the pointer: the wall line the snap itself has chosen, else a snapped point, else the nearest
 /// straight edge (a wall's face or centre line, a detail line, a grid) within [`REACH`] points. `under` are the elements
 /// the plan's picking found there.
-pub(crate) fn target_at(
-    m: &Model,
-    level: Id,
-    view_key: Id,
-    v: &View,
-    cursor: (f32, f32),
-    found: &Found,
-    under: &[Id],
-) -> Option<PinTarget> {
+pub fn target_at(m: &Model, level: Id, view_key: Id, v: &View, cursor: (f32, f32), found: &Found, under: &[Id]) -> Option<PinTarget> {
     let cursor_at = v.mm(cursor);
     let screen = |q: P2| {
         let (x, y) = v.px(q);
@@ -289,7 +281,7 @@ fn wall_line(m: &Model, id: Id, face: Face, cursor_at: P2, near: f64) -> Option<
 /// The walls, detail lines and grids that meet at `point`, as directions through it: a rotated corner lends its walls'
 /// own angles, which world X and Y cannot. The wall `skip` meets there too and is left out (an edge already lends
 /// itself).
-pub(crate) fn connected(m: &Model, level: Id, view: Guid, point: P2, skip: Option<Id>) -> Vec<GuideSource> {
+pub fn connected(m: &Model, level: Id, view: Guid, point: P2, skip: Option<Id>) -> Vec<GuideSource> {
     // From the lookup, rather than every element: the walls whose tiles are near (a face lies a wall's thickness off its
     // line, and a point is on it up to four thicknesses past its ends), the view's own lines and the grids. A dwell asked
     // this of a million elements.
@@ -362,7 +354,7 @@ fn on_segment_line(p: P2, a: P2, b: P2, slack: f64) -> bool {
 }
 
 /// The wall face or centre line nearest `p`, within `reach` mm: the edge a chain started on. A straight wall only.
-pub(crate) fn wall_edge_at(m: &Model, level: Id, p: P2, reach: f64) -> Option<GuideSource> {
+pub fn wall_edge_at(m: &Model, level: Id, p: P2, reach: f64) -> Option<GuideSource> {
     // The walls whose tiles are near, rather than every element: a face lies a wall's thickness off its line.
     let thickest = m.types.wall.values().map(|t| t.thickness).filter(|t| t.is_finite()).fold(0.0, f64::max);
     let near = m.lookup().walls_near([p.0, p.1, p.0, p.1], reach.max(0.0) + thickest + 1.0);
@@ -401,7 +393,7 @@ fn wall_edge_among<'e>(
 
 /// The structural grids near `cursor`, as lines the guides may use: only those within `reach` points (capped at
 /// 300 mm in the model), so a zoomed-out plan does not turn every grid into a guide.
-pub(crate) fn grids_near(m: &Model, v: &View, cursor: P2, reach: f32) -> Vec<GuideSource> {
+pub fn grids_near(m: &Model, v: &View, cursor: P2, reach: f32) -> Vec<GuideSource> {
     let reach = (f64::from(reach) / v.scale).min(300.0);
     // A live draw tool asks this every frame, so the lookup's grid list once a view has made it, and a walk of every
     // element only until then: a million elements is a model this is drawn on, not one it should search per frame.
@@ -421,7 +413,7 @@ pub(crate) fn grids_near(m: &Model, v: &View, cursor: P2, reach: f32) -> Vec<Gui
 
 /// The drawing the pointer is in, as the guides see it: the view its marks belong to, where the pointer is, the points
 /// placed so far, and the wall the chain started on.
-pub(crate) struct Drawing<'a> {
+pub struct Drawing<'a> {
     pub key: Id,
     pub cursor: P2,
     pub from: &'a [P2],
@@ -431,7 +423,7 @@ pub(crate) struct Drawing<'a> {
 /// Everything a plan's own drawing lends the guides: its chain, the wall the chain started on, the references marked
 /// for this view, and the grids near the cursor. `from_context` turns this into guides; nothing else may add to it, so
 /// a second view gets the same policy by calling this rather than by copying it.
-pub(crate) fn context(m: &Model, v: &View, d: Drawing<'_>, pins: &Pins, grids: bool) -> GuideContext {
+pub fn context(m: &Model, v: &View, d: Drawing<'_>, pins: &Pins, grids: bool) -> GuideContext {
     let mut ctx = GuideContext { chain: d.from.to_vec(), ..GuideContext::default() };
     if let Some(edge) = d.start_edge {
         ctx.lines.push(edge);
@@ -456,7 +448,7 @@ pub(crate) fn context(m: &Model, v: &View, d: Drawing<'_>, pins: &Pins, grids: b
 /// The points a marked reference lends the alignment service: its own point, and the kind it is ranked by there — an
 /// endpoint ahead of a middle, a centre among the middles, a crossing last. A pin is used whatever the snap switches say:
 /// `from_context` indexes its points itself, and only the chain's are gated.
-pub(crate) fn reference(target: PinTarget) -> Option<(P2, ReferenceType)> {
+pub fn reference(target: PinTarget) -> Option<(P2, ReferenceType)> {
     match target {
         PinTarget::Point { at, kind, .. } => Some((
             at,

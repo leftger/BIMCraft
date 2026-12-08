@@ -2874,7 +2874,7 @@ pub(super) fn read_mesh(c: &str, path: &Path, units: Option<&str>, up: Option<&s
 }
 
 /// Where object `o` of a 3D model stands: the middle of its base, mm, rounded to a thousandth.
-pub(super) fn mesh_origin(o: &crate::mesh_in::Object) -> [f64; 3] {
+pub fn mesh_origin(o: &crate::mesh_in::Object) -> [f64; 3] {
     let pts = o.parts.iter().flat_map(|p| p.tris.iter().flatten());
     let (lo, hi) = pts.fold(([f64::MAX; 3], [f64::MIN; 3]), |(lo, hi), q| {
         ([lo[0].min(q[0]), lo[1].min(q[1]), lo[2].min(q[2])], [hi[0].max(q[0]), hi[1].max(q[1]), hi[2].max(q[2])])
@@ -2883,11 +2883,7 @@ pub(super) fn mesh_origin(o: &crate::mesh_in::Object) -> [f64; 3] {
 }
 
 /// The forms of object `o` about `origin`, a form for each of its materials; the colours the file gives them in `colours`.
-pub(super) fn mesh_forms(
-    o: &crate::mesh_in::Object,
-    origin: [f64; 3],
-    colours: &mut BTreeMap<String, [u8; 4]>,
-) -> Vec<crate::family::Form> {
+pub fn mesh_forms(o: &crate::mesh_in::Object, origin: [f64; 3], colours: &mut BTreeMap<String, [u8; 4]>) -> Vec<crate::family::Form> {
     o.parts
         .iter()
         .map(|part| {
@@ -2903,7 +2899,7 @@ pub(super) fn mesh_forms(
 }
 
 /// The materials a 3D model named that the project hadn't (`known`), coloured as the file says.
-pub(super) fn mesh_colours(m: &mut Model, known: &std::collections::HashSet<String>, colours: BTreeMap<String, [u8; 4]>) {
+pub fn mesh_colours(m: &mut Model, known: &std::collections::HashSet<String>, colours: BTreeMap<String, [u8; 4]>) {
     m.adopt_materials();
     for (name, [r, g, b, a]) in colours.into_iter().filter(|(n, _)| !known.contains(n)) {
         if let Some(x) = m.materials.get_mut(&name) {

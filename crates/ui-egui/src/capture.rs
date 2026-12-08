@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use bimcraft_core::capture::{self, CaptureManifest};
+use bimcraft_capture::{self as capture, CaptureManifest};
 use bimcraft_core::ids::Id;
 use egui::{Align, Button, Color32, ComboBox, Context, Grid, Id as UiId, Layout, RichText, ScrollArea, TextEdit, vec2};
 use serde_json::{Value, json};

@@ -122,6 +122,7 @@ fn main() -> ExitCode {
         }
     };
     let mut session = Session::new();
+    bimcraft_capture::register(&mut session);
     session.dwg = dwg_reader();
     dwg_writer(&mut session);
     // A blank project starts in the interface's language: its levels named in it.

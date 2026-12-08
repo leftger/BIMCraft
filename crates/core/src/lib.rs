@@ -16,9 +16,14 @@ pub mod bounds;
 pub mod bridge;
 pub mod building_demand;
 pub mod cad;
+pub mod cmd_helpers {
+    pub use crate::commands::{
+        Motion, bad, flag_or, id_opt, level_param, lift, mesh_colours, mesh_forms, mesh_origin, micron, num, only, point_opt, relocate,
+        string, type_param,
+    };
+}
 #[cfg(test)]
 mod cad_tests;
-pub mod capture;
 mod carrier_fill;
 mod clash;
 pub mod classification;
@@ -126,7 +131,7 @@ pub mod panel_schedule;
 pub mod parameters;
 pub mod pat;
 pub mod pdf;
-pub mod pdf_in;
+pub use bimcraft_pdf_in as pdf_in;
 pub mod pen;
 pub mod phasing;
 pub use bimcraft_geo::places;

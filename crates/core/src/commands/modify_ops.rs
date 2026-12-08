@@ -71,7 +71,7 @@ pub(super) fn merge(into: &mut Value, patch: &Value) {
 }
 
 /// `p` to the micron: what a point meant to be exact is, without float noise.
-pub(crate) fn micron(p: P2) -> P2 {
+pub fn micron(p: P2) -> P2 {
     // `+ 0.0`: no `-0` in files.
     P2((p.0 * 1e3).round() / 1e3 + 0.0, (p.1 * 1e3).round() / 1e3 + 0.0)
 }
@@ -79,10 +79,10 @@ pub(crate) fn micron(p: P2) -> P2 {
 /// How a command takes elements: through `map`, a translation, a turn or a mirror. A translation
 /// slides a door or window on its own along its wall by `slide`; a mirror flips the way doors and
 /// windows face, as a mirror image does.
-pub(crate) struct Motion<'a> {
-    pub(crate) map: &'a dyn Fn(P2) -> P2,
-    pub(crate) slide: Option<P2>,
-    pub(crate) mirror: bool,
+pub struct Motion<'a> {
+    pub map: &'a dyn Fn(P2) -> P2,
+    pub slide: Option<P2>,
+    pub mirror: bool,
 }
 
 /// The element taken by `mo`. Levels have no place in plan; a door or window on its own goes
@@ -599,7 +599,7 @@ pub(super) fn refuse_pinned(c: &str, m: &Model, ids: &[Id], verb: &str) -> Resul
 /// Take elements by `mo`, keeping walls joined: walls joined to a taken wall stretch to stay
 /// joined, and doors and windows in walls that changed keep their place or go with their wall.
 /// With `end` (`Some(true)` the start, `Some(false)` the end), only that end of one wall or one run goes.
-pub(super) fn relocate(c: &str, s: &mut Session, ids: &[Id], mo: &Motion, end: Option<bool>) -> Result<(), String> {
+pub fn relocate(c: &str, s: &mut Session, ids: &[Id], mo: &Motion, end: Option<bool>) -> Result<(), String> {
     let m = &s.model;
     // The walls, and what points at each: found among those, not every element.
     let lookup = m.lookup();
@@ -1884,7 +1884,7 @@ pub(super) fn levels_apart(m: &Model, ids: &[Id]) -> (Vec<Id>, Vec<Id>) {
 
 /// Each of `ids` raised by `dz` (`relevel::lifted`); a door or a window whose wall goes up with it stays on it as it is, and what
 /// has no height of its own stays. A group is refused: its members are its type's.
-pub(super) fn lift(c: &str, s: &mut Session, ids: &[Id], dz: f64) -> Result<(), String> {
+pub fn lift(c: &str, s: &mut Session, ids: &[Id], dz: f64) -> Result<(), String> {
     if dz == 0.0 {
         return Ok(());
     }

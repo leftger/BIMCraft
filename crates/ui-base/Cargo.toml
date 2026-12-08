@@ -1,0 +1,16 @@
+[package]
+name = "bimcraft-ui-base"
+description = "BIMCraft UI icons, frame pacing, rename planning, and CPU egui rasterizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eframe = { workspace = true }
+egui = { workspace = true }
+rayon = { workspace = true }
+serde_json = { workspace = true }

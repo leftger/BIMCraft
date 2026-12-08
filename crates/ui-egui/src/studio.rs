@@ -5,7 +5,7 @@
 //! context inspector — all backed strictly by `BimApp::run` (`Session::execute`) so undo/redo,
 //! Co-Work, and switching back to Pro BIMCraft (`BIMCraft` / `Rev`) stay 100% seamless.
 
-use bimcraft_core::capture;
+use bimcraft_capture as capture;
 use bimcraft_core::geom::P2;
 use bimcraft_core::graphics::VisualStyle;
 use bimcraft_core::ids::Id;

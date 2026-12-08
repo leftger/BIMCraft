@@ -9,7 +9,7 @@
 //! ladder was reached (`startup.rs`: every backend failed); else the processor when every adapter wgpu lists draws in
 //! software ([`crate::pacing::software`]), or there is none; else the graphics card.
 
-pub mod raster;
+pub use bimcraft_ui_base::raster;
 pub mod window;
 
 use eframe::wgpu::{Backends, DeviceType};

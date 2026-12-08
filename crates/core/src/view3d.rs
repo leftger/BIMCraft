@@ -1669,7 +1669,7 @@ fn spans_of(tris: impl IntoIterator<Item = Tri>) -> Vec<Span> {
 }
 
 /// A triangle of the scene as a file takes it ([`Scene::facets`]).
-pub(crate) struct Facet {
+pub struct Facet {
     pub owner: Id,
     pub corners: [P3; 3],
     /// Unit, at the corners: the curve's where the triangle is on a curved surface, else its own, turned out as its corners wind.
@@ -2576,7 +2576,7 @@ impl Scene {
 
     /// The triangles `look` shows, in the scene's order and as a picture shades them, for a file to hold: what the card's mesh
     /// is made of, less the textures and the edges.
-    pub(crate) fn facets<'a>(&'a self, look: &'a Look) -> impl Iterator<Item = Facet> + 'a {
+    pub fn facets<'a>(&'a self, look: &'a Look) -> impl Iterator<Item = Facet> + 'a {
         let plain = look.is_plain();
         self.tris.iter().enumerate().filter(move |(_, t)| (plain || t.seen_in(look)) && look.forms_show(t.vis, false)).map(move |(i, t)| {
             let face = unit(cross(sub(t.p[1], t.p[0]), sub(t.p[2], t.p[0])));

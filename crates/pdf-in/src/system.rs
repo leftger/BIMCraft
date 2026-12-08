@@ -4,6 +4,8 @@
 //! when a note is lettered in it ([`load`]). A font file is hostile: every offset is checked, a table's read is capped,
 //! and a file that doesn't read is left out.
 
+pub const MAX_TEXT: usize = 256;
+
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -190,7 +192,7 @@ fn name_of(t: &[u8], ids: &[u16]) -> Option<String> {
                 (1, 0) if bytes.is_ascii() => (1, Some(String::from_utf8_lossy(bytes).into_owned())),
                 _ => continue,
             };
-            if let Some(s) = s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty() && s.chars().count() <= crate::model::MAX_TEXT)
+            if let Some(s) = s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty() && s.chars().count() <= MAX_TEXT)
                 && best.as_ref().is_none_or(|(r, _)| rank < *r)
             {
                 best = Some((rank, s));
@@ -291,29 +293,6 @@ pub const FALLBACKS: &[&str] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_folder_of_fonts_is_listed_by_family_from_the_headers_and_a_broken_file_is_left_out() {
-        let dir = tempfile::tempdir().unwrap();
-        let deep = dir.path().join("a").join("b");
-        std::fs::create_dir_all(&deep).unwrap();
-        std::fs::write(dir.path().join("Mono.TTF"), crate::text::PLEX_MONO).unwrap();
-        std::fs::write(deep.join("sans.ttf"), crate::text::PLEX_SANS).unwrap();
-        // Garbage, a header that promises too much, a collection that points nowhere, a file that isn't a font.
-        std::fs::write(dir.path().join("junk.ttf"), b"\x00\x01\x00\x00\xff\xff").unwrap();
-        let mut lying = crate::text::PLEX_MONO[..64].to_vec();
-        lying[4..6].copy_from_slice(&[0xff, 0xff]);
-        std::fs::write(dir.path().join("lying.otf"), lying).unwrap();
-        std::fs::write(dir.path().join("c.ttc"), b"ttcf\x00\x01\x00\x00\xff\xff\xff\xff\x7f\xff\xff\xff").unwrap();
-        std::fs::write(dir.path().join("readme.txt"), b"not a font").unwrap();
-        let index = scan(&[dir.path().to_path_buf(), dir.path().join("missing")]);
-        assert_eq!(index.names(), ["IBM Plex Mono", "IBM Plex Sans"]);
-        let mono = &index.family("ibm plex MONO").unwrap()[0];
-        assert_eq!((mono.weight, mono.italic, mono.variable, mono.index), (400, false, false, 0));
-        assert!(index.family("IBM Plex Sans").unwrap()[0].variable, "Plex Sans varies its weight");
-        assert!(load(&mono.path).is_some_and(|b| b.len() == crate::text::PLEX_MONO.len()));
-        assert!(load(&dir.path().join("missing.ttf")).is_none());
-    }
 
     #[test]
     fn arial_stands_in_for_its_look_alikes_and_they_for_it() {

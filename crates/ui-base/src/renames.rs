@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 /// A row of the draft: the name the entry had (none, new), the name it has, and whether it was deleted.
-pub(crate) struct Row<'a> {
+pub struct Row<'a> {
     pub was: Option<&'a str>,
     pub name: &'a str,
     pub gone: bool,
@@ -16,13 +16,13 @@ pub(crate) struct Row<'a> {
 /// What to ask of the project: renames `(from, to)` first, in order; then, after whatever refers to the entries is changed,
 /// the names to delete.
 #[derive(Debug, Default, PartialEq)]
-pub(crate) struct Plan {
+pub struct Plan {
     pub renames: Vec<(String, String)>,
     pub deletes: Vec<String>,
 }
 
 /// The plan for `rows`, over the entries that `existing` names. The live rows' names are distinct (the dialog checks that).
-pub(crate) fn plan(existing: &BTreeSet<String>, rows: &[Row]) -> Plan {
+pub fn plan(existing: &BTreeSet<String>, rows: &[Row]) -> Plan {
     let live = |n: &str| rows.iter().find(|r| !r.gone && r.name == n);
     // Every name that is, or will be, in use: a spare name is none of them.
     let mut taken = existing.clone();

@@ -328,6 +328,7 @@ fn core_tools() -> Value {
 impl Server {
     pub fn new() -> Self {
         let mut session = Session::new();
+        bimcraft_capture::register(&mut session);
         session.dwg = crate::dwg_reader();
         crate::dwg_writer(&mut session);
         let plugins = crate::load_plugins(&mut session);

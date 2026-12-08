@@ -77,6 +77,7 @@ pub(crate) fn note_plugins(plugins: &Plugins, seen: &mut usize) {
 
 fn cli(args: &[String], out: &mut impl Write) -> Result<(), String> {
     let mut s = Session::new();
+    bimcraft_capture::register(&mut s);
     s.dwg = dwg_reader();
     dwg_writer(&mut s);
     let plugins = load_plugins(&mut s);
