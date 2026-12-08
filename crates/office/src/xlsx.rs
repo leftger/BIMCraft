@@ -33,7 +33,7 @@ pub fn workbook(name: &str, headings: &[String], rows: &[Vec<Cell>]) -> Vec<u8> 
 }
 
 /// A part of a zip: its name, its bytes, and whether it goes in as it is (stored) rather than deflated.
-pub(crate) struct Part<'a> {
+pub struct Part<'a> {
     pub name: &'a str,
     pub data: &'a [u8],
     pub store: bool,
@@ -258,7 +258,7 @@ fn zip_entries(b: &[u8], budget: u64) -> Result<Vec<(String, Vec<u8>)>, String> 
 }
 
 /// What a sheet may be called: no `[]:*?/\`, not empty, at most 31 characters.
-pub(crate) fn sheet_name(name: &str) -> String {
+pub fn sheet_name(name: &str) -> String {
     let n: String = name.chars().filter(|c| !"[]:*?/\\".contains(*c) && !c.is_control()).take(MAX_NAME).collect();
     let n = n.trim().trim_matches('\'').to_string();
     if n.is_empty() { "Sheet1".into() } else { n }
@@ -305,7 +305,7 @@ fn sheet(headings: &[String], rows: &[Vec<Cell>]) -> String {
 }
 
 /// Text as XML holds it: the five entities escaped, and the control characters XML 1.0 can't hold left out.
-pub(crate) fn escape(s: &str) -> String {
+pub fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
@@ -323,7 +323,7 @@ pub(crate) fn escape(s: &str) -> String {
 }
 
 /// The parts as a zip, in their order, each deflated or stored as it says.
-pub(crate) fn zip(parts: &[Part]) -> Vec<u8> {
+pub fn zip(parts: &[Part]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut central = Vec::new();
     for &Part { name, data, store } in parts {
@@ -391,8 +391,7 @@ const STYLES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#;
 
 /// The parts of a zip by name, inflated; and checked against the CRC each header gives.
-#[cfg(test)]
-pub(crate) fn unzip(b: &[u8]) -> std::collections::BTreeMap<String, String> {
+pub fn unzip(b: &[u8]) -> std::collections::BTreeMap<String, String> {
     use std::io::Read;
     let u16_at = |i: usize| u16::from_le_bytes([b[i], b[i + 1]]) as usize;
     let u32_at = |i: usize| u32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]);
@@ -400,14 +399,14 @@ pub(crate) fn unzip(b: &[u8]) -> std::collections::BTreeMap<String, String> {
     let mut i = 0;
     while u32_at(i) == 0x0403_4b50 {
         let (crc, packed, size, name_len) = (u32_at(i + 14), u32_at(i + 18) as usize, u32_at(i + 22) as usize, u16_at(i + 26));
-        let name = String::from_utf8(b[i + 30..i + 30 + name_len].to_vec()).unwrap();
+        let name = String::from_utf8_lossy(&b[i + 30..i + 30 + name_len]).into_owned();
         let start = i + 30 + name_len + u16_at(i + 28);
         // Stored as it is, or deflated; a binary part (a picture) comes back as text a test can only look for words in.
         let mut raw = Vec::new();
         if u16_at(i + 8) == 0 {
             raw = b[start..start + packed].to_vec();
         } else {
-            flate2::read::DeflateDecoder::new(&b[start..start + packed]).read_to_end(&mut raw).unwrap();
+            let _ = flate2::read::DeflateDecoder::new(&b[start..start + packed]).read_to_end(&mut raw);
         }
         let mut c = flate2::Crc::new();
         c.update(&raw);
@@ -425,7 +424,7 @@ pub(crate) fn unzip(b: &[u8]) -> std::collections::BTreeMap<String, String> {
         let name_len = u16_at(i + 28);
         let at = u32_at(i + 42) as usize;
         assert_eq!(u32_at(at), 0x0403_4b50);
-        names.push(String::from_utf8(b[i + 46..i + 46 + name_len].to_vec()).unwrap());
+        names.push(String::from_utf8_lossy(&b[i + 46..i + 46 + name_len]).into_owned());
         i += 46 + name_len + u16_at(i + 30) + u16_at(i + 32);
     }
     assert_eq!((i, names.len()), (end, out.len()));

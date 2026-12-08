@@ -1012,3 +1012,5 @@ pub fn unbase64(text: &str) -> Option<Vec<u8>> {
     }
     Some(out)
 }
+
+pub mod skeleton;

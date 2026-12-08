@@ -15,6 +15,9 @@ bimcraft-geom = { workspace = true }
 bimcraft-dxf = { workspace = true }
 bimcraft-mesh-in = { workspace = true }
 bimcraft-cloud = { workspace = true }
+bimcraft-geo = { workspace = true }
+bimcraft-office = { workspace = true }
+bimcraft-texture = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tiny-skia = { workspace = true }
@@ -30,8 +33,6 @@ getrandom = { workspace = true }
 tempfile = { workspace = true }
 rayon = { workspace = true }
 ttf-parser = { workspace = true }
-proj4rs = { workspace = true }
-crs-definitions = { workspace = true }
 
 zip = { version = "9.2.0", default-features = false, features = ["deflate-flate2"] }
 quick-xml = { version = "0.41", features = ["serialize"] }

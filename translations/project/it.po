@@ -46,7 +46,7 @@ msgstr ""
 msgid "Bed"
 msgstr "Letto"
 
-#: crates/core/src/model.rs:6419
+#: crates/core/src/model/init_io.rs:604
 msgid "Brick"
 msgstr "Mattone"
 
@@ -71,7 +71,7 @@ msgstr "Categoria"
 msgid "Ceiling Luminaire"
 msgstr "Plafoniera"
 
-#: crates/core/src/render.rs:5675
+#: crates/core/src/render/views_draw.rs:60
 msgid "Ceiling Plan"
 msgstr "Pianta dei controsoffitti"
 
@@ -83,7 +83,7 @@ msgstr "Asse"
 msgid "Centre Lines"
 msgstr "Linee d'asse"
 
-#: crates/core/src/model.rs:6427
+#: crates/core/src/model/init_io.rs:612
 msgid "Ceramic tile"
 msgstr "Piastrella ceramica"
 
@@ -121,7 +121,7 @@ msgstr "Comparativo"
 msgid "Concrete"
 msgstr "Calcestruzzo"
 
-#: crates/core/src/model.rs:6421
+#: crates/core/src/model/init_io.rs:606
 msgid "Concrete block"
 msgstr "Blocco in calcestruzzo"
 
@@ -130,7 +130,7 @@ msgstr "Blocco in calcestruzzo"
 msgid "Connected Load (VA)"
 msgstr "Carico installato (VA)"
 
-#: crates/core/src/model.rs:6435
+#: crates/core/src/model/init_io.rs:620
 msgid "Copper"
 msgstr "Rame"
 
@@ -158,8 +158,8 @@ msgstr "Tratteggio incrociato"
 msgid "Cut to Clipboard"
 msgstr "Taglia negli appunti"
 
-#: crates/core/src/render.rs:7135
-#: crates/core/src/render.rs:7651
+#: crates/core/src/render/views_draw.rs:1540
+#: crates/core/src/render/views_draw.rs:2065
 msgid "DN"
 msgstr "GIÙ"
 
@@ -366,15 +366,15 @@ msgstr "Saracinesca"
 
 #: crates/core/src/family.rs:3651
 #: crates/core/src/model.rs:4837
-#: crates/core/src/view3d.rs:2499
+#: crates/core/src/view3d/scene_ops.rs:879
 msgid "Glass"
 msgstr "Vetro"
 
-#: crates/core/src/model.rs:6458
+#: crates/core/src/model/init_io.rs:644
 msgid "Grass"
 msgstr ""
 
-#: crates/core/src/model.rs:6460
+#: crates/core/src/model/init_io.rs:652
 msgid "Gravel"
 msgstr ""
 
@@ -431,10 +431,10 @@ msgstr "Griglia - punto e linea ISO"
 msgid "Gross Floor Area"
 msgstr "Superficie lorda"
 
-#: crates/core/src/model.rs:6426
-#: crates/core/src/model.rs:6545
-#: crates/core/src/model.rs:6547
-#: crates/core/src/model.rs:6558
+#: crates/core/src/model/init_io.rs:611
+#: crates/core/src/model/init_io.rs:758
+#: crates/core/src/model/init_io.rs:760
+#: crates/core/src/model/init_io.rs:771
 msgid "Gypsum board"
 msgstr "Cartongesso"
 
@@ -515,7 +515,7 @@ msgid "Length"
 msgstr "Lunghezza"
 
 #: crates/core/src/commands/graphics_checks.rs:2552
-#: crates/core/src/model.rs:6686
+#: crates/core/src/model/init_io.rs:899
 #: crates/core/src/takeoff.rs:314
 msgid "Level"
 msgstr "Piano"
@@ -544,7 +544,7 @@ msgstr "Posizione"
 msgid "Long Dash"
 msgstr "Tratto lungo"
 
-#: crates/core/src/model.rs:6480
+#: crates/core/src/model/init_io.rs:693
 msgid "MDF"
 msgstr ""
 
@@ -552,7 +552,7 @@ msgstr ""
 msgid "Mains"
 msgstr "Generale"
 
-#: crates/core/src/model.rs:6491
+#: crates/core/src/model/init_io.rs:704
 msgid "Marble"
 msgstr ""
 
@@ -598,7 +598,7 @@ msgstr "Membrana"
 #: crates/core/src/commands.rs:5526
 #: crates/core/src/curtain.rs:135
 #: crates/core/src/family.rs:3651
-#: crates/core/src/model.rs:8651
+#: crates/core/src/model/queries.rs:647
 #: crates/core/src/quantities.rs:112
 msgid "Metal"
 msgstr "Metallo"
@@ -607,7 +607,7 @@ msgstr "Metallo"
 msgid "Mounting Height"
 msgstr "Altezza di installazione"
 
-#: crates/core/src/render.rs:5312
+#: crates/core/src/render/element_draw.rs:2210
 msgid "NOT ENCLOSED"
 msgstr "NON CHIUSA"
 
@@ -635,8 +635,8 @@ msgstr ""
 msgid "Number"
 msgstr "Numero"
 
-#: crates/core/src/model.rs:6479
-#: crates/core/src/model.rs:6556
+#: crates/core/src/model/init_io.rs:692
+#: crates/core/src/model/init_io.rs:769
 msgid "OSB"
 msgstr ""
 
@@ -691,7 +691,7 @@ msgstr "Incolla"
 msgid "Patch Panel"
 msgstr "Pannello di permutazione"
 
-#: crates/core/src/model.rs:6469
+#: crates/core/src/model/init_io.rs:668
 msgid "Paving"
 msgstr ""
 
@@ -709,10 +709,10 @@ msgid "Phases"
 msgstr "Fasi"
 
 #: crates/core/src/framing.rs:1488
-#: crates/core/src/model.rs:6478
-#: crates/core/src/model.rs:6539
-#: crates/core/src/model.rs:6546
-#: crates/core/src/model.rs:6557
+#: crates/core/src/model/init_io.rs:685
+#: crates/core/src/model/init_io.rs:752
+#: crates/core/src/model/init_io.rs:759
+#: crates/core/src/model/init_io.rs:770
 msgid "Pine"
 msgstr ""
 
@@ -754,7 +754,7 @@ msgstr "Progetto n."
 msgid "Property Line"
 msgstr "Confine di proprietà"
 
-#: crates/core/src/render.rs:5312
+#: crates/core/src/render/element_draw.rs:2210
 msgid "REDUNDANT"
 msgstr "RIDONDANTE"
 
@@ -797,7 +797,7 @@ msgstr ""
 msgid "Roller"
 msgstr "Avvolgibile"
 
-#: crates/core/src/model.rs:6428
+#: crates/core/src/model/init_io.rs:613
 msgid "Roof tiles"
 msgstr "Tegole"
 
@@ -835,7 +835,7 @@ msgstr "Sabbia"
 msgid "Scale"
 msgstr "Scala"
 
-#: crates/core/src/model.rs:6424
+#: crates/core/src/model/init_io.rs:609
 msgid "Screed"
 msgstr "Massetto"
 
@@ -915,9 +915,9 @@ msgstr "Mostra precedente + nuovo"
 msgid "Shower"
 msgstr "Doccia"
 
-#: crates/core/src/model.rs:6483
-#: crates/core/src/model.rs:6544
-#: crates/core/src/model.rs:6554
+#: crates/core/src/model/init_io.rs:696
+#: crates/core/src/model/init_io.rs:757
+#: crates/core/src/model/init_io.rs:767
 msgid "Siding"
 msgstr ""
 
@@ -1055,8 +1055,8 @@ msgstr "Taratura"
 msgid "Type"
 msgstr "Tipo"
 
-#: crates/core/src/render.rs:7135
-#: crates/core/src/render.rs:7651
+#: crates/core/src/render/views_draw.rs:1540
+#: crates/core/src/render/views_draw.rs:2065
 msgid "UP"
 msgstr "SU"
 
@@ -1122,7 +1122,7 @@ msgstr "Lavabo"
 msgid "Waste (%)"
 msgstr ""
 
-#: crates/core/src/model.rs:6476
+#: crates/core/src/model/init_io.rs:676
 msgid "Water"
 msgstr ""
 
@@ -1151,7 +1151,7 @@ msgstr "Larghezza"
 msgid "Window Schedule"
 msgstr "Abaco finestre"
 
-#: crates/core/src/model.rs:6467
+#: crates/core/src/model/init_io.rs:660
 msgid "Wood"
 msgstr ""
 

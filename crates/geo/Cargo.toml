@@ -1,0 +1,16 @@
+[package]
+name = "bimcraft-geo"
+description = "BIMCraft coordinate reference systems (PROJ.4 / EPSG) and built-in city places"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bimcraft-i18n = { workspace = true }
+crs-definitions = { workspace = true }
+proj4rs = { workspace = true }
+serde_json = { workspace = true }

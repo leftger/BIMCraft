@@ -540,11 +540,13 @@ version = "0.12.0"
 dependencies = [
  "bimcraft-cloud",
  "bimcraft-dxf",
+ "bimcraft-geo",
  "bimcraft-geom",
  "bimcraft-i18n",
  "bimcraft-mesh-in",
+ "bimcraft-office",
+ "bimcraft-texture",
  "cap",
- "crs-definitions",
  "encoding_rs",
  "flate2",
  "getrandom 0.3.4",
@@ -552,7 +554,6 @@ dependencies = [
  "jpeg-encoder",
  "jxl-oxide",
  "krilla",
- "proj4rs",
  "quick-xml",
  "rayon",
  "rustix 1.1.5",
@@ -596,6 +597,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bimcraft-geo"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-i18n",
+ "crs-definitions",
+ "proj4rs",
+ "serde_json",
+]
+
+[[package]]
 name = "bimcraft-geom"
 version = "0.12.0"
 dependencies = [
@@ -618,6 +629,17 @@ dependencies = [
  "bimcraft-geom",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "bimcraft-office"
+version = "0.12.0"
+dependencies = [
+ "flate2",
+ "quick-xml",
+ "rustix 1.1.5",
+ "tempfile",
+ "zip",
 ]
 
 [[package]]
@@ -658,6 +680,19 @@ dependencies = [
  "flate2",
  "memchr",
  "serde_json",
+]
+
+[[package]]
+name = "bimcraft-texture"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-geom",
+ "jpeg-encoder",
+ "serde",
+ "serde_json",
+ "tiny-skia",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]

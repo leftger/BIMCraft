@@ -10,7 +10,7 @@
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
-use crate::geom::{self, P2};
+use crate::{self as geom, P2};
 
 /// How close two points along an edge are to be the same: mm.
 const EPS: f64 = 1e-6;

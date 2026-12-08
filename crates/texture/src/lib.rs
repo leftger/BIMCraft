@@ -11,8 +11,15 @@ use zune_jpeg::JpegDecoder;
 use zune_jpeg::zune_core::bytestream::ZCursor;
 use zune_jpeg::zune_core::options::DecoderOptions;
 
-use crate::model::{MAX_COORD, MAX_TEXT, mix};
-use crate::render::Rgb;
+const MAX_COORD: f64 = 1e9;
+const MAX_TEXT: usize = 256;
+fn mix(mut z: u64) -> u64 {
+    z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+use bimcraft_geom::Rgb;
 
 /// Pictures one project may hold: the five of the starter library's Grass, Gravel, Wood, Paving and Water among them.
 pub const MAX_IMAGES: usize = 32;
@@ -265,7 +272,7 @@ impl TryFrom<PictureFile> for Picture {
 
 impl Serialize for Picture {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        PictureFile { name: self.name.clone(), png: crate::commands::base64(&self.png) }.serialize(s)
+        PictureFile { name: self.name.clone(), png: bimcraft_geom::base64(&self.png) }.serialize(s)
     }
 }
 
@@ -343,7 +350,7 @@ impl Picture {
 
     /// A picture BIMCraft ships with, named `name`: its file's bytes kept as they are (a JPEG stays one, smaller in a project
     /// than a PNG of it would be; a file reads either), read once however many projects are made.
-    pub(crate) fn bundled(name: &'static str, bytes: &'static [u8]) -> Option<Picture> {
+    pub fn bundled(name: &'static str, bytes: &'static [u8]) -> Option<Picture> {
         type Read = Mutex<HashMap<&'static str, Picture>>;
         static READ: OnceLock<Read> = OnceLock::new();
         let read = READ.get_or_init(Default::default);
@@ -475,7 +482,7 @@ fn decode(bytes: &[u8]) -> Result<Level, String> {
 }
 
 /// Bytes from standard base64, or none if it isn't.
-pub(crate) fn unbase64(text: &str) -> Option<Vec<u8>> {
+pub fn unbase64(text: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len() / 4 * 3);
     let (mut held, mut bits) = (0_u32, 0_u32);
     for c in text.bytes() {
@@ -738,7 +745,7 @@ mod tests {
     use super::*;
 
     /// A JPEG of 16 by 8 pixels: red rising across it, green down it, blue falling across it.
-    const JPEG: &[u8] = include_bytes!("../testdata/gradient.jpg");
+    const JPEG: &[u8] = include_bytes!("../../core/testdata/gradient.jpg");
 
     fn png(w: u32, h: u32, color: [u8; 4]) -> Vec<u8> {
         let rgba: Vec<u8> = (0..w * h).flat_map(|_| color).collect();
@@ -907,7 +914,7 @@ mod tests {
     #[test]
     fn base64_reads_what_the_replies_write() {
         for bytes in [vec![], vec![0], vec![0, 1], vec![0, 1, 2], (0..=255).collect::<Vec<u8>>()] {
-            assert_eq!(unbase64(&crate::commands::base64(&bytes)), Some(bytes));
+            assert_eq!(unbase64(&bimcraft_geom::base64(&bytes)), Some(bytes));
         }
         assert_eq!(unbase64("AB!D"), None);
     }

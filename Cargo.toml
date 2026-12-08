@@ -22,6 +22,9 @@ bimcraft-geom = { path = "crates/geom" }
 bimcraft-dxf = { path = "crates/dxf" }
 bimcraft-mesh-in = { path = "crates/mesh-in" }
 bimcraft-cloud = { path = "crates/cloud" }
+bimcraft-geo = { path = "crates/geo" }
+bimcraft-office = { path = "crates/office" }
+bimcraft-texture = { path = "crates/texture" }
 bimcraft-core = { path = "crates/core" }
 bimcraft-plugin = { path = "crates/plugin" }
 bimcraft-i18n = { path = "crates/i18n", default-features = false }
@@ -123,3 +126,10 @@ opt-level = 2
 # A key saved under a passphrase is stretched with 600,000 rounds of PBKDF2, which a debug build takes most of a second over.
 [profile.dev.package.ring]
 opt-level = 3
+
+[profile.dev.package.bimcraft-geo]
+opt-level = 2
+[profile.dev.package.bimcraft-office]
+opt-level = 2
+[profile.dev.package.bimcraft-texture]
+opt-level = 2

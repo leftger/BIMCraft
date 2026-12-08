@@ -1,0 +1,19 @@
+[package]
+name = "bimcraft-office"
+description = "BIMCraft XLSX and ODT document builders and template fillers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+flate2 = { workspace = true }
+quick-xml = { version = "0.41", features = ["serialize"] }
+tempfile = { workspace = true }
+zip = { version = "9.2.0", default-features = false, features = ["deflate-flate2"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1.1.5", features = ["fs"] }

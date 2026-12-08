@@ -34,7 +34,7 @@ pub mod cowork;
 #[cfg(test)]
 mod cowork_tests;
 pub mod crosscheck;
-pub mod crs;
+pub use bimcraft_geo::crs;
 mod csg;
 pub mod curtain;
 pub mod curves;
@@ -129,7 +129,7 @@ pub mod pdf;
 pub mod pdf_in;
 pub mod pen;
 pub mod phasing;
-pub mod places;
+pub use bimcraft_geo::places;
 pub mod plumbing;
 pub mod printset;
 pub mod progress;
@@ -165,7 +165,7 @@ pub mod shared_parameters;
 pub mod sheet;
 pub mod shortcuts;
 pub mod site;
-pub mod skeleton;
+pub use bimcraft_geom::skeleton;
 pub mod sketch;
 pub mod snap;
 pub mod spots;
@@ -180,7 +180,7 @@ pub mod table;
 mod table_tests;
 pub mod takeoff;
 pub mod text;
-pub mod texture;
+pub use bimcraft_texture as texture;
 mod timber;
 pub mod title_starters;
 pub mod titleblock;
@@ -194,7 +194,7 @@ pub mod walls;
 pub mod water;
 pub mod workplane;
 pub mod world;
-pub mod xlsx;
+pub use bimcraft_office::xlsx;
 
 pub use commands::{
     command_of, element_json, element_json_with, floor_outline, floor_outline_faces, floor_outline_faces_of, floor_outline_only,
@@ -280,7 +280,7 @@ mod material_tests;
 mod mep_tests;
 #[cfg(test)]
 mod ods_catalogue_tests;
-mod odt;
+pub use bimcraft_office::odt;
 #[cfg(test)]
 mod odt_tests;
 #[cfg(test)]

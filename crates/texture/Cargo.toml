@@ -1,0 +1,21 @@
+[package]
+name = "bimcraft-texture"
+description = "BIMCraft procedural textures and PNG/JPEG image codec"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bimcraft-geom = { workspace = true }
+jpeg-encoder = { workspace = true }
+serde = { workspace = true }
+tiny-skia = { workspace = true }
+zune-core = { workspace = true }
+zune-jpeg = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
