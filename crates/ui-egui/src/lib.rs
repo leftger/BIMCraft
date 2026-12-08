@@ -20,6 +20,7 @@ mod browser;
 mod cad;
 mod camera;
 mod canvas;
+mod capture;
 mod classification;
 mod clipboard;
 mod clouds;
@@ -59,6 +60,7 @@ mod railingtype;
 mod rehost;
 mod stairgrips;
 mod stairtype;
+mod studio;
 mod viewrange;
 pub use gpu::limits_for;
 mod asset_manager;
@@ -1115,6 +1117,16 @@ pub struct BimApp {
     cloud_dialog: bool,
     /// Bringing scan files in: the box, while it's open.
     cloud_box: Option<clouds::CloudBox>,
+    /// Kinect capture bundle import box.
+    capture_box: Option<capture::CaptureBox>,
+    /// ODM photogrammetry import box.
+    odm_box: Option<capture::OdmBox>,
+    /// As-built deviation analysis & 3D heatmap box.
+    deviation_box: Option<capture::DeviationBox>,
+    /// Reality capture alignment & seating box.
+    capture_align_box: Option<capture::CaptureAlignBox>,
+    /// HomeMaker-style Easy Studio mode state.
+    pub(crate) studio: studio::StudioState,
     /// Insert > Import CAD (false) or Link CAD (true) was pressed: its file dialog opens this frame.
     cad_dialog: Option<bool>,
     /// Bringing a CAD drawing in: the box, while it's open.
@@ -2248,6 +2260,11 @@ impl BimApp {
             cut: section::Cut::default(),
             minimap: minimap::Minimap::default(),
             paper: paper::Papers::default(),
+            capture_box: None,
+            odm_box: None,
+            deviation_box: None,
+            capture_align_box: None,
+            studio: studio::StudioState::default(),
             edit: None,
             new_level: (String::new(), String::new()),
             typed: String::new(),
@@ -2858,12 +2875,16 @@ impl BimApp {
         // The ribbon is Rev's: BIMCraft's tools are a palette (`Palette::Tools`), which Rev never shows. A family document (an
         // adaptive family open) has a ribbon, palettes and a view of its own, as Revit's family editor, in either profile.
         let family = self.family_doc();
+        let studio = self.profile == style::Profile::Studio && !family;
         if style::rev() || family {
             let card = style::card([true, true, true, false]);
             Panel::top("ribbon")
                 .frame(card)
                 .show_separator_line(false)
                 .show(ui, |ui| if family { self.family_ribbon(ui) } else { self.ribbon(ui) });
+        }
+        if studio {
+            self.studio_top_bar(ui);
         }
         if self.has_update_banner() {
             Panel::top("update").frame(Frame::NONE).show_separator_line(false).show(ui, |ui| self.update_banner(ui));
@@ -2873,60 +2894,69 @@ impl BimApp {
         }
         let status = style::card([true, true, false, true]).inner_margin(Margin::symmetric(10, 2));
         Panel::bottom("status").frame(status).show_separator_line(false).show(ui, |ui| self.status_bar(ui));
-        self.docks(ui);
-        CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
-            if family {
-                self.family_central(ui);
-                return;
+        if studio {
+            self.studio_bottom_dock(ui);
+            self.studio_left_panel(ui);
+            self.studio_right_panel(ui);
+            CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
+                self.studio_central(ui);
+            });
+        } else {
+            self.docks(ui);
+            CentralPanel::default().frame(Frame::NONE).show(ui, |ui| {
+                if family {
+                    self.family_central(ui);
+                    return;
+                }
+                let g = style::gap().max(4);
+                let front = self.front;
+                // A schedule's table keeps its rows clear of the tabs.
+                let table = matches!(self.sheet, Sheet::Schedule(_) | Sheet::Table(_));
+                let arranged = self.arrange != dock::Arrange::Tabs;
+                if arranged {
+                    // Every part is a window of its own with a header: the snapped columns and rows beside, and the tabbed pane in
+                    // the middle whose header is the tabs. They are all drawn below, over the views' area.
+                    self.tabs_foot = f32::NEG_INFINITY;
+                    self.views_rect = ui.available_rect_before_wrap();
+                    self.arrange_views();
+                } else if style::compact() || table {
+                    Panel::top("view-tabs")
+                        .frame(Frame::new().inner_margin(Margin { left: g, right: g, top: g, bottom: 4 }))
+                        .show_separator_line(false)
+                        .show(ui, |ui| {
+                            self.view_tabs(ui);
+                        });
+                    self.tabs_foot = f32::NEG_INFINITY;
+                    // The views' area is what the tab bar leaves; columns and cells are counted inside it.
+                    self.views_rect = ui.available_rect_before_wrap();
+                    self.arrange_views();
+                    self.view_pane(ui, front);
+                } else {
+                    // A drawn view fills the pane, and its tabs float over its top left corner on a card of their own: drawn after
+                    // it, so they are over it for the hand too.
+                    let pane = ui.available_rect_before_wrap();
+                    self.views_rect = pane;
+                    ui.scope_builder(UiBuilder::new().max_rect(pane), |ui| self.view_pane(ui, front));
+                    let card = style::card([true, false, true, false]).inner_margin(Margin::same(2));
+                    // A child that takes no room of the pane's: over the view, not after it.
+                    let mut over = ui.new_child(UiBuilder::new().id_salt("view-tabs").max_rect(pane));
+                    self.tabs_foot = card.show(&mut over, |ui| self.view_tabs(ui)).response.rect.bottom();
+                    self.arrange_views();
+                }
+                // The palettes dock round the active view: its cell, column or row, or the pane its tab shows.
+                self.work = if arranged { self.active_rect() } else { self.pane.with_min_y(self.pane.top().max(self.tabs_foot)) };
+                if arranged {
+                    // The Options Bar and the navigation bar follow the active cell, not the pane behind it.
+                    self.view_rect = self.work;
+                }
+            });
+            self.options_bar(&ctx);
+            self.edge_palette(&ctx);
+            if self.ribbon_min && self.ribbon_peek {
+                self.ribbon_peek(&ctx);
             }
-            let g = style::gap().max(4);
-            let front = self.front;
-            // A schedule's table keeps its rows clear of the tabs.
-            let table = matches!(self.sheet, Sheet::Schedule(_) | Sheet::Table(_));
-            let arranged = self.arrange != dock::Arrange::Tabs;
-            if arranged {
-                // Every part is a window of its own with a header: the snapped columns and rows beside, and the tabbed pane in
-                // the middle whose header is the tabs. They are all drawn below, over the views' area.
-                self.tabs_foot = f32::NEG_INFINITY;
-                self.views_rect = ui.available_rect_before_wrap();
-                self.arrange_views();
-            } else if style::compact() || table {
-                Panel::top("view-tabs")
-                    .frame(Frame::new().inner_margin(Margin { left: g, right: g, top: g, bottom: 4 }))
-                    .show_separator_line(false)
-                    .show(ui, |ui| {
-                        self.view_tabs(ui);
-                    });
-                self.tabs_foot = f32::NEG_INFINITY;
-                // The views' area is what the tab bar leaves; columns and cells are counted inside it.
-                self.views_rect = ui.available_rect_before_wrap();
-                self.arrange_views();
-                self.view_pane(ui, front);
-            } else {
-                // A drawn view fills the pane, and its tabs float over its top left corner on a card of their own: drawn after
-                // it, so they are over it for the hand too.
-                let pane = ui.available_rect_before_wrap();
-                self.views_rect = pane;
-                ui.scope_builder(UiBuilder::new().max_rect(pane), |ui| self.view_pane(ui, front));
-                let card = style::card([true, false, true, false]).inner_margin(Margin::same(2));
-                // A child that takes no room of the pane's: over the view, not after it.
-                let mut over = ui.new_child(UiBuilder::new().id_salt("view-tabs").max_rect(pane));
-                self.tabs_foot = card.show(&mut over, |ui| self.view_tabs(ui)).response.rect.bottom();
-                self.arrange_views();
-            }
-            // The palettes dock round the active view: its cell, column or row, or the pane its tab shows.
-            self.work = if arranged { self.active_rect() } else { self.pane.with_min_y(self.pane.top().max(self.tabs_foot)) };
-            if arranged {
-                // The Options Bar and the navigation bar follow the active cell, not the pane behind it.
-                self.view_rect = self.work;
-            }
-        });
-        self.options_bar(&ctx);
-        self.edge_palette(&ctx);
-        if self.ribbon_min && self.ribbon_peek {
-            self.ribbon_peek(&ctx);
+            self.view_windows(&ctx);
         }
-        self.view_windows(&ctx);
         // A row picked in any view is applied once, after every view has drawn: no view keeps the old selection.
         self.apply_pending_pick(&ctx);
         self.palette_windows(&ctx);
@@ -5220,6 +5250,20 @@ impl BimApp {
                     self.find = Some(String::new());
                 }
                 self.scale_chip(ui);
+                ui.separator();
+                let is_studio = self.profile == style::Profile::Studio;
+                let studio_btn =
+                    egui::Button::new(RichText::new(if is_studio { t("Studio") } else { t("Easy Studio") }).color(if is_studio {
+                        Color32::WHITE
+                    } else {
+                        pal().app_bar_text
+                    }))
+                    .fill(if is_studio { pal().accent } else { Color32::TRANSPARENT })
+                    .frame(is_studio)
+                    .min_size(vec2(64.0, 22.0));
+                if ui.add(studio_btn).on_hover_text(t("Toggle HomeMaker-style Easy Studio split 2D/3D designer")).clicked() {
+                    self.profile = if is_studio { style::Profile::BimCraft } else { style::Profile::Studio };
+                }
             })
             .response
             .rect;
@@ -6371,6 +6415,38 @@ impl BimApp {
                     self.image_dialog(ui.ctx(), true, true);
                 }
             });
+        });
+        panel(ui, msg!("Reality Capture"), |ui| {
+            let tip = msg!(
+                "Kinect Capture: import a Kinect / HomeMaker capture.json bundle (plan DXF, point cloud, 3D mesh, and Toposolid terrain)"
+            );
+            if big_button(ui, Icon::PointCloud, "Kinect Capture", self.capture_box.is_some(), tip).clicked() {
+                self.import_capture_dialog(ui.ctx());
+            }
+            let tip = msg!(
+                "ODM Scan: import an OpenDroneMap / WebODM photogrammetry folder, .obj, or .zip archive (wall slice, colored cloud, mesh, and terrain)"
+            );
+            let r = big_button(ui, Icon::ImportCad, "ODM Scan", self.odm_box.is_some(), tip);
+            ribbon::choices(ui, &r, false, |ui| {
+                if ui.button(t("Import ODM Folder…")).clicked() {
+                    self.import_odm_folder_dialog(ui.ctx());
+                }
+                if ui.button(t("Import ODM OBJ / ZIP…")).clicked() {
+                    self.import_odm_file_dialog(ui.ctx());
+                }
+            });
+            let tip = msg!(
+                "Align & Seat: move, rotate, Move House on plan, and vertically auto-seat imported reality captures under the building footprint"
+            );
+            if big_button(ui, Icon::Align, "Align & Seat", self.capture_align_box.is_some(), tip).clicked() {
+                self.open_capture_align_box(None);
+            }
+            let tip = msg!(
+                "Deviation Heatmap: measure as-built distance from a Kinect or ODM capture to the BIM model and display a color-coded 3D heatmap"
+            );
+            if big_button(ui, Icon::View3D, "Deviation", self.deviation_box.is_some(), tip).clicked() {
+                self.open_deviation_box(None);
+            }
         });
     }
 
@@ -8489,6 +8565,10 @@ impl BimApp {
             self.point_cloud_dialog(ctx);
         }
         self.point_cloud_window(ctx);
+        self.capture_window(ctx);
+        self.odm_window(ctx);
+        self.deviation_window(ctx);
+        self.capture_align_window(ctx);
         if let Some(link) = self.cad_dialog.take() {
             self.import_cad_dialog(ctx, link);
         }

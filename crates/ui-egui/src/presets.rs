@@ -152,7 +152,7 @@ impl Preset {
     pub(crate) fn reset_to_standard(&mut self, window: Profile) {
         let profile = self.profile.unwrap_or(window);
         self.docking = match profile {
-            Profile::BimCraft => Docking::default(),
+            Profile::BimCraft | Profile::Studio => Docking::default(),
             Profile::Rev => Docking::revit(),
         };
         self.panels_hidden.clear();

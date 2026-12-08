@@ -158,7 +158,10 @@ fn ago(when: SystemTime) -> String {
 /// What a click on the page asks for, done once it's drawn.
 enum Click {
     New,
+    Studio,
     Open,
+    ImportCapture,
+    ImportOdm,
     /// The start page's New Family: a family of the category picked, in its document.
     NewFamily(bimcraft_core::family::Category),
     /// The start page's Open Family…: a family file, in its document.
@@ -334,7 +337,19 @@ impl BimApp {
         let Some(click) = click else { return };
         match click {
             Click::New => self.new_project(),
+            Click::Studio => {
+                self.profile = style::Profile::Studio;
+                self.home.shown = false;
+            }
             Click::Open => self.guard(Pending::Open, &ctx),
+            Click::ImportCapture => {
+                self.profile = style::Profile::Studio;
+                self.import_capture_dialog(&ctx);
+            }
+            Click::ImportOdm => {
+                self.profile = style::Profile::Studio;
+                self.import_odm_folder_dialog(&ctx);
+            }
             Click::NewFamily(c) => {
                 self.new_family(c);
                 self.family_from_start_page();
@@ -396,6 +411,29 @@ impl BimApp {
         ui.add_space(10.0);
         if action(ui, Icon::Plan, msg!("Sample Project"), msg!("A small house to look around in."), "").clicked() {
             *click = Some(Click::Sample);
+        }
+        ui.add_space(10.0);
+        if action(ui, Icon::View3D, msg!("Easy Studio"), msg!("HomeMaker-style split 2D + 3D designer with visual build dock."), "")
+            .clicked()
+        {
+            *click = Some(Click::Studio);
+        }
+        ui.add_space(10.0);
+        if action(
+            ui,
+            Icon::PointCloud,
+            msg!("Import Kinect Capture…"),
+            msg!("Open a capture.json bundle (plan, point cloud, mesh, terrain)."),
+            "",
+        )
+        .clicked()
+        {
+            *click = Some(Click::ImportCapture);
+        }
+        ui.add_space(10.0);
+        if action(ui, Icon::ImportCad, msg!("Import ODM Scan…"), msg!("Open an OpenDroneMap / WebODM photogrammetry folder."), "").clicked()
+        {
+            *click = Some(Click::ImportOdm);
         }
         if self.home.over {
             ui.add_space(10.0);

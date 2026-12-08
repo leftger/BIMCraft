@@ -28,6 +28,7 @@ pub mod cad;
 mod cad_tests;
 #[cfg(test)]
 mod camera_view_tests;
+pub mod capture;
 mod carrier_fill;
 #[cfg(test)]
 mod ceiling_plan_tests;

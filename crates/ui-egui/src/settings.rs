@@ -693,7 +693,7 @@ impl BimApp {
             }
         }
         let (tip, layout) = match self.profile {
-            Profile::BimCraft => (
+            Profile::BimCraft | Profile::Studio => (
                 msg!("The tools on the left, the Inspector over the Navigator on the right, every panel and tool shown again, as at first"),
                 Docking::default(),
             ),
@@ -715,6 +715,10 @@ impl BimApp {
             for (profile, tip) in [
                 (Profile::BimCraft, msg!("BIMCraft's own: the tools in a palette, the Inspector and the Navigator on the right")),
                 (Profile::Rev, msg!("The ribbon over the view, Properties and the Project Browser on the left")),
+                (
+                    Profile::Studio,
+                    msg!("Easy Studio: HomeMaker-style split 2D/3D designer with visual build dock and reality capture tools"),
+                ),
             ] {
                 ui.radio_value(&mut self.profile, profile, profile.name()).on_hover_text(t(tip));
             }

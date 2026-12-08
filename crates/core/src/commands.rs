@@ -43,6 +43,7 @@ use crate::workplane::{Surface, WorkPlane};
 use crate::{pdf, render, schedule, sheet, snap, stairs, view3d};
 
 mod bars;
+mod capture;
 mod carrier;
 mod catalogue;
 mod quantities;
@@ -477,6 +478,70 @@ pub static ALL: &[Command] = &[
          what tells a contour map",
         import_cad,
         Files::Read,
+    ),
+    edit_files(
+        "import_capture",
+        ui_msg!("Import Kinect Capture"),
+        &[],
+        "{path, name?, level?, at?: [x, y], offset?, angle?, terrain?, cloud?, mesh?, spacing?, max_terrain_points?, seat?} \
+         brings in a Kinect / HomeMaker site-capture bundle (`capture.json` schema 1): `plan.dxf` as a snappable CAD \
+         underlay, `ELEV` layer elevations as a Toposolid terrain (unless `terrain: false`), `cloud.ply` (converted from \
+         Y-up metres to Z-up mm) as a PointCloud, and `mesh.glb` as a Generic Model mesh. `seat: true` seats local ground \
+         to the level elevation",
+        capture::import_capture,
+        Files::Read,
+    ),
+    edit_files(
+        "import_odm",
+        ui_msg!("Import ODM Scan"),
+        &[],
+        "{path, name?, level?, at?: [x, y], offset?, angle?, scale?, units?, up?, slice_height?, floor_height?, \
+         ground_band?, terrain_step?, ground_percentile?, ground_zero?, terrain?, cloud?, mesh?, max_cloud_points?, \
+         max_terrain_points?, seat?, save?} brings in an OpenDroneMap / WebODM photogrammetry model (directory, `.obj`, or \
+         `.zip` archive): drops unreferenced vertices, normalizes ground elevation at `ground_percentile` (default 1%), \
+         slices horizontal `WALL`/`FLOOR` plan lines into a snappable CAD underlay, samples ground-band `Toposolid` \
+         terrain, imports the 3D surface mesh, and samples texture-colored RGB points into a PointCloud. Optional `save` \
+         writes a HomeMaker-compatible capture bundle directory",
+        capture::import_odm,
+        Files::Conditional,
+    ),
+    other(
+        "captures",
+        ui_msg!("List Captures"),
+        "{} lists imported Kinect / ODM reality capture groups (plan CAD, point cloud, mesh, terrain, and deviation \
+         heatmap IDs), their XY bounds, and the authored building footprint",
+        capture::captures,
+    ),
+    edit(
+        "align_capture",
+        ui_msg!("Align Capture"),
+        &[],
+        "{capture?, dx?, dy?, dz?, angle?, about?: [x, y], place_at?: [x, y], seat?, percentile?, keep_terrain?, level?} \
+         moves and/or rotates all elements of an imported reality capture together (CAD plan, point cloud, mesh, and \
+         terrain) without moving the authored building. `place_at` shifts the capture so that scan point lands under the \
+         building footprint center (Move House); `seat: true` auto-seats ground vertically",
+        capture::align_capture,
+    ),
+    edit(
+        "seat_capture",
+        ui_msg!("Seat Capture"),
+        &[],
+        "{capture?, level?, percentile?, margin?, cell?, keep_terrain?} samples imported capture ground elevation beneath \
+         the authored building footprint and shifts the capture vertically so local ground sits at the level elevation \
+         without moving the building",
+        capture::seat_capture,
+    ),
+    edit_files(
+        "capture_deviation",
+        ui_msg!("Capture Deviation"),
+        &[],
+        "{capture?, cloud_id?, path?, tolerance?, max_distance?, max_samples?, heatmap?, include_toposolid?, level?, save?} \
+         computes as-built deviation distances from a capture, point cloud, or external scan file against the authored BIM \
+         model (mean, p50, p95, max, % within tolerance, histogram, and top 20 worst elements). With `heatmap: true` \
+         (default), inserts a color-coded 3D RGB deviation heatmap PointCloud; optional `save` directory writes \
+         `deviation.json` and `deviation-heatmap.ply`",
+        capture::capture_deviation,
+        Files::Conditional,
     ),
     edit_files(
         "image",

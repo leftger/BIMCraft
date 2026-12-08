@@ -501,23 +501,25 @@ impl GuideStyle {
     }
 }
 
-/// Which interface the window wears: BIMCraft's own (the default), its tools a palette, or Rev, the ribbon tool its users know:
-/// the ribbon in place of the palette, Revit's palette layout and names. One look: the same cards, colours and Layout.
+/// Which interface the window wears: BIMCraft's own (the default), its tools a palette, Rev, the ribbon tool its users know
+/// (the ribbon in place of the palette, Revit's palette layout and names), or Studio, a HomeMaker-style easy 2D+3D designer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Profile {
     #[default]
     BimCraft,
     Rev,
+    Studio,
 }
 
 impl Profile {
-    pub const ALL: [Profile; 2] = [Profile::BimCraft, Profile::Rev];
+    pub const ALL: [Profile; 3] = [Profile::BimCraft, Profile::Rev, Profile::Studio];
 
     /// Its name, which is its label too: a name, so never translated.
     pub fn name(self) -> &'static str {
         match self {
             Profile::BimCraft => "BIMCraft",
             Profile::Rev => "Rev",
+            Profile::Studio => "Studio",
         }
     }
 
@@ -526,6 +528,7 @@ impl Profile {
         match self {
             Profile::BimCraft => "bimcraft",
             Profile::Rev => "rev",
+            Profile::Studio => "studio",
         }
     }
 
