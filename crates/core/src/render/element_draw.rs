@@ -674,7 +674,6 @@ pub(super) fn section_base_cancellable(
             let elevation = m.level_elevation_text(l);
             label(&elevation, false);
         }
-        drop(label);
     }
     // Grids running into what it sees: across its line, reaching into its band (past its near clip, within its depth).
     let past = |q: P2| (q - v.start).dot(v.looking());

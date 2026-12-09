@@ -1,3 +1,7 @@
+// A test target of its own: the workspace's lints allow these in `#[cfg(test)]` modules, as `clippy.toml` says, but a test
+// crate has no such module, so it says so here (`crates/core/tests/ui_labels.rs` does the same).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 #[path = "architecture/imported_shape_tests.rs"]
 mod imported_shape_tests;
 #[path = "architecture/opening_subcategory_tests.rs"]

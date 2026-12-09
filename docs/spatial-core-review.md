@@ -284,12 +284,12 @@ Keep this checklist current; mark a whole priority complete only when all of its
   - [x] Close CAD/cloud library-only extent changes in the work guard (both regressions reproduced before the fix; all seven work-cache tests and workspace Clippy passed).
   - [x] Use conservative component envelopes during worker preparation; defer exact extrema without changing framing or datum endpoints.
     - [x] Add opt-in `SectionWork::new_deferred` with snapshot-owned lazy extrema, full fallback for unsupported families, and structural counters (five integration tests passed, including tower sections/elevations; Clippy clean).
-    - [x] Propagate cancellation through lazy fitting, datum and extent queries (`section_fit_cancellable`; sweeps of every checkpoint in `tests/component_preparation.rs`, which fail if a cancelled range is returned as if whole).
+    - [x] Propagate cancellation through lazy fitting, datum and extent queries (`section_fit_cancellable`; sweeps of every checkpoint in `tests/structure_mep/component_preparation.rs`, which fail if a cancelled range is returned as if whole).
     - [x] Adopt `new_deferred_cancellable` in the section worker (`section_worker::tests`, including a real worker replacing a job).
     - [x] Measure it: a memory gain and no latency gain; see below. Cells moved from a hash to `placed`'s order to remove a regression.
   - [x] Complete the final deferred-preparation workspace checkpoint (1,118 core, five deferred-preparation, seven bounds, seven work-cache, four fragment, six revision integration, 621 UI tests and remaining suites/doctests passed; formatting and Clippy clean).
   - [x] Build the model's lookup before any section preparation (a bare model was quadratic: 116 s, now about 2 s).
-  - [x] Leave round runs' tubes unmade until a view needs them (`deferred_runs`; `tests/component_preparation.rs`).
+  - [x] Leave round runs' tubes unmade until a view needs them (`deferred_runs`; `tests/structure_mep/component_preparation.rs`).
   - [x] Remove what grew with height from preparation: shafts per slab, walls per tile, family envelopes per chunk, the box hash.
   - [x] Run the picture's per-element loops on the render threads, in order; drop its wall index and its scan for point clouds.
   - [ ] Extend dependency-complete bounds/fragments to hosts, neighbouring geometry, families and empty spatial reads.

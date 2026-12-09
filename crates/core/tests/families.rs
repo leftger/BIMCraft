@@ -1,3 +1,7 @@
+// A test target of its own: the workspace's lints allow these in `#[cfg(test)]` modules, as `clippy.toml` says, but a test
+// crate has no such module, so it says so here (`crates/core/tests/ui_labels.rs` does the same).
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 #[path = "families/classification_tests.rs"]
 mod classification_tests;
 #[path = "families/family_clipboard_tests.rs"]
