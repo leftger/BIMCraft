@@ -173,12 +173,12 @@ pub fn extract(root: &Path, domain: &str) -> Result<Document, String> {
         sources(&root.join(directory), &mut paths)?;
     }
     if domain == "ui" {
-        sources(&root.join("crates/core/src"), &mut paths)?;
-        if root.join("crates/geo/src").is_dir() {
-            sources(&root.join("crates/geo/src"), &mut paths)?;
-        }
-        if root.join("crates/capture/src").is_dir() {
-            sources(&root.join("crates/capture/src"), &mut paths)?;
+        // The crates the core's own pieces were extracted into keep markers of their own, and their labels are shown like
+        // any other; the folders that only exist once they are extracted are read when they are there.
+        for directory in ["crates/core/src", "crates/geo/src", "crates/capture/src", "crates/units/src"] {
+            if root.join(directory).is_dir() {
+                sources(&root.join(directory), &mut paths)?;
+            }
         }
     }
     let mut entries = Entries::new();

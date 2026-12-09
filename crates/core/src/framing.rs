@@ -21,7 +21,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::commands::bad;
+use crate::cmd_helpers::bad;
 use crate::engine::Session;
 use crate::geom::{self, P2};
 use crate::model::{Element, Function, Guid, Id, MAX_COORD, Model, TOL, Wall};
@@ -1456,7 +1456,7 @@ fn member_json(f: &Framing, m: &Member) -> Value {
 
 /// The walls, floors and roofs `ids` names: refused for anything else.
 fn hosts_of(c: &str, m: &Model, p: &Value) -> Result<Vec<Id>, String> {
-    let ids = crate::commands::ids_param(c, m, p)?;
+    let ids = crate::cmd_helpers::ids_param(c, m, p)?;
     if let Some((id, e)) = ids
         .iter()
         .filter_map(|id| Some((*id, m.elements.get(*id)?)))
@@ -1502,9 +1502,9 @@ pub const PRESETS: [&str; 3] = [DEFAULT_TYPE, EXTERIOR_TYPE, EUROPEAN_TYPE];
 /// names another; floors their joists' direction too, where `angle` is given (a roof's rafters run up its slopes).
 pub(crate) fn frame(s: &mut Session, p: &Value) -> Result<Value, String> {
     let c = "frame";
-    crate::commands::only(c, p, &["id", "ids", "type", "angle"])?;
+    crate::cmd_helpers::only(c, p, &["id", "ids", "type", "angle"])?;
     let ids = hosts_of(c, &s.model, p)?;
-    let given = crate::commands::string(c, p, "type")?;
+    let given = crate::cmd_helpers::string(c, p, "type")?;
     // One of the types a new project starts with, which an older project lacks: made as a new project has it.
     if let Some(n) = given.clone()
         && !s.model.types.framing.contains_key(&n)
@@ -1585,7 +1585,7 @@ pub(crate) fn frame(s: &mut Session, p: &Value) -> Result<Value, String> {
 /// `unframe`: walls (their types: every wall of each), floors and roofs framed no more.
 pub(crate) fn unframe(s: &mut Session, p: &Value) -> Result<Value, String> {
     let c = "unframe";
-    crate::commands::only(c, p, &["id", "ids"])?;
+    crate::cmd_helpers::only(c, p, &["id", "ids"])?;
     let ids = hosts_of(c, &s.model, p)?;
     let m = s.model_mut();
     let wall_types: std::collections::BTreeSet<String> = ids.iter().filter_map(|id| m.wall(*id)).map(|w| w.type_name.clone()).collect();
@@ -1608,7 +1608,7 @@ pub(crate) fn unframe(s: &mut Session, p: &Value) -> Result<Value, String> {
 /// `framing`: a framed host's members and its cut list.
 pub(crate) fn query(s: &mut Session, p: &Value) -> Result<Value, String> {
     let c = "framing";
-    crate::commands::only(c, p, &["id"])?;
+    crate::cmd_helpers::only(c, p, &["id"])?;
     let m = &s.model;
     let ids = hosts_of(c, m, p)?;
     let [id] = ids[..] else { return Err(bad(c, "`id`, one wall, floor or roof, is required")) };

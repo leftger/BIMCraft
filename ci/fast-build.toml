@@ -13,7 +13,13 @@ debug = 0
 [profile.dev.package.bimcraft-assistant]
 debug = 0
 
+[profile.dev.package.bimcraft-capture]
+debug = 0
+
 [profile.dev.package.bimcraft-cli]
+debug = 0
+
+[profile.dev.package.bimcraft-cloud]
 debug = 0
 
 [profile.dev.package.bimcraft-core]
@@ -25,7 +31,25 @@ debug = 0
 [profile.dev.package.bimcraft-dwg]
 debug = 0
 
+[profile.dev.package.bimcraft-dxf]
+debug = 0
+
+[profile.dev.package.bimcraft-geo]
+debug = 0
+
+[profile.dev.package.bimcraft-geom]
+debug = 0
+
 [profile.dev.package.bimcraft-i18n]
+debug = 0
+
+[profile.dev.package.bimcraft-mesh-in]
+debug = 0
+
+[profile.dev.package.bimcraft-office]
+debug = 0
+
+[profile.dev.package.bimcraft-pdf-in]
 debug = 0
 
 [profile.dev.package.bimcraft-plugin]
@@ -40,7 +64,19 @@ debug = 0
 [profile.dev.package.bimcraft-rvt]
 debug = 0
 
+[profile.dev.package.bimcraft-texture]
+debug = 0
+
+[profile.dev.package.bimcraft-ui-base]
+debug = 0
+
 [profile.dev.package.bimcraft-ui-egui]
+debug = 0
+
+[profile.dev.package.bimcraft-ui-gpu]
+debug = 0
+
+[profile.dev.package.bimcraft-units]
 debug = 0
 
 [profile.dev.package.bimcraft-update]

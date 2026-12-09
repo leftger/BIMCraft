@@ -2039,7 +2039,7 @@ pub struct Schedule {
 impl Schedule {
     /// The category it's of, as elements name theirs: `room`.
     pub fn category(&self) -> String {
-        crate::commands::category(&self.of)
+        crate::cmd_helpers::category(&self.of)
     }
 }
 

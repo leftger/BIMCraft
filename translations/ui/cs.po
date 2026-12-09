@@ -3659,7 +3659,7 @@ msgstr "Oblouk se středem a koncovými body"
 msgid "Center-ends Arc: click its centre, its start, then where it ends"
 msgstr "Oblouk se středem a koncovými body: klikněte na jeho střed, počátek a potom konec"
 
-#: crates/core/src/units.rs:55
+#: crates/units/src/lib.rs:56
 msgid "Centimetres"
 msgstr "Centimetry"
 
@@ -3909,7 +3909,7 @@ msgstr ""
 msgid "Checking for updates…"
 msgstr "Kontrola aktualizací…"
 
-#: crates/core/src/commands/io_session.rs:308
+#: crates/core/src/commands/io_session.rs:293
 #: crates/core/src/import.rs:5476
 msgid "Checking the model"
 msgstr ""
@@ -6241,23 +6241,23 @@ msgstr "Průřez"
 msgid "Crosshatch"
 msgstr "Křížové šrafování"
 
-#: crates/core/src/units.rs:421
+#: crates/units/src/lib.rs:422
 msgid "Cubic centimetres"
 msgstr ""
 
-#: crates/core/src/units.rs:424
+#: crates/units/src/lib.rs:425
 msgid "Cubic feet"
 msgstr ""
 
-#: crates/core/src/units.rs:423
+#: crates/units/src/lib.rs:424
 msgid "Cubic inches"
 msgstr ""
 
-#: crates/core/src/units.rs:422
+#: crates/units/src/lib.rs:423
 msgid "Cubic metres"
 msgstr ""
 
-#: crates/core/src/units.rs:420
+#: crates/units/src/lib.rs:421
 msgid "Cubic millimetres"
 msgstr ""
 
@@ -6656,7 +6656,7 @@ msgstr ""
 msgid "Defines Slope"
 msgstr ""
 
-#: crates/core/src/units.rs:487
+#: crates/units/src/lib.rs:488
 msgid "Degrees"
 msgstr ""
 
@@ -9120,15 +9120,15 @@ msgstr "Oblíbené: materiály a rodiny uchovávané pro každý projekt; kliknu
 msgid "Favorites…"
 msgstr "Oblíbené…"
 
-#: crates/core/src/units.rs:58
+#: crates/units/src/lib.rs:59
 msgid "Feet"
 msgstr "Stopy"
 
-#: crates/core/src/units.rs:59
+#: crates/units/src/lib.rs:60
 msgid "Feet and inches"
 msgstr "Stopy a palce"
 
-#: crates/core/src/units.rs:613
+#: crates/units/src/lib.rs:614
 msgid "Feet per second"
 msgstr ""
 
@@ -10943,7 +10943,7 @@ msgstr ""
 msgid "Host this project"
 msgstr "Hostovat tento projekt"
 
-#: crates/core/src/units.rs:568
+#: crates/units/src/lib.rs:569
 msgid "Hours"
 msgstr ""
 
@@ -11497,7 +11497,7 @@ msgstr ""
 msgid "In this plan only, not in every plan of its level"
 msgstr "Pouze v tomto půdorysu, nikoli ve všech půdorysech daného podlaží"
 
-#: crates/core/src/units.rs:57
+#: crates/units/src/lib.rs:58
 msgid "Inches"
 msgstr "Palce"
 
@@ -12067,11 +12067,11 @@ msgstr ""
 msgid "Kick"
 msgstr "Vyhodit"
 
-#: crates/core/src/units.rs:526
+#: crates/units/src/lib.rs:527
 msgid "Kilograms per cubic metre"
 msgstr ""
 
-#: crates/core/src/units.rs:612
+#: crates/units/src/lib.rs:613
 msgid "Kilometres per hour"
 msgstr ""
 
@@ -13732,11 +13732,11 @@ msgstr ""
 msgid "Metal"
 msgstr "Kov"
 
-#: crates/core/src/units.rs:56
+#: crates/units/src/lib.rs:57
 msgid "Metres"
 msgstr "Metry"
 
-#: crates/core/src/units.rs:611
+#: crates/units/src/lib.rs:612
 msgid "Metres per second"
 msgstr ""
 
@@ -13761,11 +13761,11 @@ msgstr "Střed textu"
 msgid "Midpoint"
 msgstr "Polovina"
 
-#: crates/core/src/units.rs:614
+#: crates/units/src/lib.rs:615
 msgid "Miles per hour"
 msgstr ""
 
-#: crates/core/src/units.rs:54
+#: crates/units/src/lib.rs:55
 msgid "Millimetres"
 msgstr "Milimetry"
 
@@ -13830,7 +13830,7 @@ msgstr ""
 msgid "Minimum offcut"
 msgstr ""
 
-#: crates/core/src/units.rs:567
+#: crates/units/src/lib.rs:568
 msgid "Minutes"
 msgstr ""
 
@@ -14457,7 +14457,7 @@ msgstr ""
 msgid "N/S"
 msgstr ""
 
-#: crates/core/src/render/element_draw.rs:2210
+#: crates/core/src/render/element_draw.rs:2209
 msgid "NOT ENCLOSED"
 msgstr "NEUZAVŘENÝ OBVOD"
 
@@ -16705,7 +16705,7 @@ msgstr "Pero {} na {}"
 msgid "Pending pitch edits: edges {}"
 msgstr ""
 
-#: crates/core/src/units.rs:488
+#: crates/units/src/lib.rs:489
 msgid "Percent"
 msgstr ""
 
@@ -17923,7 +17923,7 @@ msgstr ""
 msgid "Posts go at the ends, at corners and where landings start, turn and end. Between them they are no more than this far apart. On a stair they can stand on every few steps instead: the count starts again after each post."
 msgstr ""
 
-#: crates/core/src/units.rs:527
+#: crates/units/src/lib.rs:528
 msgid "Pounds per cubic foot"
 msgstr ""
 
@@ -18480,7 +18480,7 @@ msgstr ""
 msgid "REALITY CAPTURES"
 msgstr ""
 
-#: crates/core/src/render/element_draw.rs:2210
+#: crates/core/src/render/element_draw.rs:2209
 msgid "REDUNDANT"
 msgstr "NADBYTEČNÁ"
 
@@ -18728,8 +18728,8 @@ msgstr ""
 msgid "Reading the IFC file"
 msgstr ""
 
-#: crates/core/src/commands/io_session.rs:240
-#: crates/core/src/commands/io_session.rs:265
+#: crates/core/src/commands/io_session.rs:225
+#: crates/core/src/commands/io_session.rs:250
 msgid "Reading the file"
 msgstr ""
 
@@ -20765,7 +20765,7 @@ msgstr "Výška sedáku"
 msgid "Second End"
 msgstr "Druhý konec"
 
-#: crates/core/src/units.rs:566
+#: crates/units/src/lib.rs:567
 msgid "Seconds"
 msgstr ""
 
@@ -22355,23 +22355,23 @@ msgstr ""
 msgid "Square Grid"
 msgstr "Čtvercová mřížka"
 
-#: crates/core/src/units.rs:334
+#: crates/units/src/lib.rs:335
 msgid "Square centimetres"
 msgstr ""
 
-#: crates/core/src/units.rs:337
+#: crates/units/src/lib.rs:338
 msgid "Square feet"
 msgstr ""
 
-#: crates/core/src/units.rs:336
+#: crates/units/src/lib.rs:337
 msgid "Square inches"
 msgstr ""
 
-#: crates/core/src/units.rs:335
+#: crates/units/src/lib.rs:336
 msgid "Square metres"
 msgstr ""
 
-#: crates/core/src/units.rs:333
+#: crates/units/src/lib.rs:334
 msgid "Square millimetres"
 msgstr ""
 
@@ -26030,7 +26030,7 @@ msgstr "Odemknout zarovnání"
 msgid "Unnamed"
 msgstr "Nepojmenovaný"
 
-#: crates/core/src/commands/io_session.rs:282
+#: crates/core/src/commands/io_session.rs:267
 msgid "Unpacking the project"
 msgstr ""
 

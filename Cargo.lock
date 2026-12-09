@@ -569,6 +569,7 @@ dependencies = [
  "bimcraft-office",
  "bimcraft-pdf-in",
  "bimcraft-texture",
+ "bimcraft-units",
  "cap",
  "encoding_rs",
  "flate2",
@@ -785,6 +786,14 @@ dependencies = [
  "rayon",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "bimcraft-units"
+version = "0.12.0"
+dependencies = [
+ "bimcraft-i18n",
+ "serde",
 ]
 
 [[package]]

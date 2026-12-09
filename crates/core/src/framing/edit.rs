@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use super::{EPS, Framing, Grain, Member, Role};
-use crate::commands::bad;
+use crate::cmd_helpers::bad;
 use crate::engine::Session;
 use crate::model::Model;
 
@@ -206,9 +206,9 @@ fn overlap(a: &Member, b: &Member) -> bool {
 /// `framing_member`: members of a framed wall given another section or plies, left out, taken back in, or reset.
 pub(crate) fn command(s: &mut Session, p: &Value) -> Result<Value, String> {
     let c = "framing_member";
-    crate::commands::only(c, p, &["id", "key", "keys", "section", "plies", "exclude", "reset"])?;
+    crate::cmd_helpers::only(c, p, &["id", "key", "keys", "section", "plies", "exclude", "reset"])?;
     let m = &s.model;
-    let ids = crate::commands::ids_param(c, m, p)?;
+    let ids = crate::cmd_helpers::ids_param(c, m, p)?;
     let [id] = ids[..] else { return Err(bad(c, "`id`, one framed wall, is required")) };
     let w = m.wall(id).ok_or_else(|| bad(c, format!("{id} isn't a wall: only a wall's framing members are edited one by one")))?;
     if m.wall_framing(w).is_none() {

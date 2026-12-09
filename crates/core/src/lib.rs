@@ -16,18 +16,13 @@ pub mod bounds;
 pub mod bridge;
 pub mod building_demand;
 pub mod cad;
-pub mod cmd_helpers {
-    pub use crate::commands::{
-        Motion, bad, flag_or, id_opt, level_param, lift, mesh_colours, mesh_forms, mesh_origin, micron, num, only, point_opt, relocate,
-        string, type_param,
-    };
-}
 #[cfg(test)]
 mod cad_tests;
 mod carrier_fill;
 mod clash;
 pub mod classification;
 pub mod clipboard;
+pub mod cmd_helpers;
 pub use bimcraft_cloud as cloud;
 pub mod codes;
 mod commands;
@@ -192,7 +187,9 @@ pub mod titleblock;
 pub mod triad;
 pub mod triangulation;
 pub mod underlay;
-pub mod units;
+// Units and the signs a length is written with, which every project keeps as it shows them (`crates/units`):
+// a leaf, so the model, the commands and the desktop can share them without the rest of the core.
+pub use bimcraft_units as units;
 pub mod view3d;
 pub mod view_range;
 pub mod walls;

@@ -1,0 +1,14 @@
+[package]
+name = "bimcraft-units"
+description = "BIMCraft units: how a project shows lengths and areas, and the signs it writes before them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bimcraft-i18n = { workspace = true }
+serde = { workspace = true }

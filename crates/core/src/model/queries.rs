@@ -349,7 +349,7 @@ impl Model {
         fn names<T>(m: &BTreeMap<String, T>) -> Vec<&str> {
             m.keys().map(String::as_str).collect()
         }
-        match crate::commands::category(category).as_str() {
+        match crate::cmd_helpers::category(category).as_str() {
             "region" => names(&self.region_types),
             "text" => names(&self.text_types),
             "dimension" => names(&self.dimension_types),
@@ -386,7 +386,7 @@ impl Model {
     /// The type a new element of `category` gets when none is named: the one a new model starts
     /// with, else the first by name.
     pub fn default_type(&self, category: &str) -> Option<&str> {
-        let preferred = match crate::commands::category(category).as_str() {
+        let preferred = match crate::cmd_helpers::category(category).as_str() {
             "region" => return fills::default_region_type(&self.region_types, self.language).map(String::as_str),
             "text" => return crate::text::default_type(&self.text_types).map(String::as_str),
             "dimension" => return crate::dims::default_type(&self.dimension_types, DimKind::Aligned).map(String::as_str),
@@ -435,7 +435,7 @@ impl Model {
     /// The family and type a new door or window gets in an interface that places families: the project's single door or fixed window
     /// at their usual size, else its first family of the category and that family's first type.
     pub fn default_family(&self, category: &str) -> Option<(&str, &str)> {
-        let (kind, usual, size) = match crate::commands::category(category).as_str() {
+        let (kind, usual, size) = match crate::cmd_helpers::category(category).as_str() {
             "door" => (crate::family::Category::Door, "Single Door", "900 x 2100"),
             "window" => (crate::family::Category::Window, "Fixed Window", "1200 x 1500"),
             _ => return None,

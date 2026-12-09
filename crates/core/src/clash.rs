@@ -338,7 +338,7 @@ pub(crate) fn export(s: &mut Session, p: &Value) -> Result<Value, String> {
     use crate::view3d::{Camera, LENS};
     let c = "clash_export";
     only(c, p, &["a", "b", "links", "exclude", "path", "version"])?;
-    let path = crate::commands::string(c, p, "path")?.ok_or_else(|| bad(c, "path is required"))?;
+    let path = crate::cmd_helpers::string(c, p, "path")?.ok_or_else(|| bad(c, "path is required"))?;
     if !std::path::Path::new(&path)
         .extension()
         .and_then(|ext| ext.to_str())
@@ -346,7 +346,7 @@ pub(crate) fn export(s: &mut Session, p: &Value) -> Result<Value, String> {
     {
         return Err(bad(c, "the path must end in .bcfzip or .bcf"));
     }
-    let version = crate::commands::string(c, p, "version")?.unwrap_or_else(|| "2.1".to_string());
+    let version = crate::cmd_helpers::string(c, p, "version")?.unwrap_or_else(|| "2.1".to_string());
     let version = Version::parse(&version).map_err(|e| bad(c, e))?;
     let mut arguments = p.clone();
     if let Some(obj) = arguments.as_object_mut() {

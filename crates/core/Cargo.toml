@@ -19,6 +19,8 @@ bimcraft-geo = { workspace = true }
 bimcraft-office = { workspace = true }
 bimcraft-texture = { workspace = true }
 bimcraft-pdf-in = { workspace = true }
+# The units and the signs a length is written with, which the model keeps beside its millimetres.
+bimcraft-units = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tiny-skia = { workspace = true }

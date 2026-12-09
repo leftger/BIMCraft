@@ -54,7 +54,7 @@ msgstr "Baksteen"
 msgid "Brick 225 x 75"
 msgstr "Baksteen 225 x 75"
 
-#: crates/core/src/commands/io_session.rs:2452
+#: crates/core/src/commands/io_session.rs:2437
 msgid "Camera"
 msgstr "Camera"
 
@@ -607,7 +607,7 @@ msgstr "Metaal"
 msgid "Mounting Height"
 msgstr "Montagehoogte"
 
-#: crates/core/src/render/element_draw.rs:2210
+#: crates/core/src/render/element_draw.rs:2209
 msgid "NOT ENCLOSED"
 msgstr "NIET OMSLOTEN"
 
@@ -737,8 +737,8 @@ msgstr "Porselein"
 msgid "Profile"
 msgstr ""
 
-#: crates/core/src/commands/io_session.rs:56
-#: crates/core/src/commands/io_session.rs:91
+#: crates/core/src/commands/io_session.rs:41
+#: crates/core/src/commands/io_session.rs:76
 #: crates/core/src/engine.rs:1352
 #: crates/core/src/title_starters.rs:35
 #: crates/core/src/title_starters.rs:55
@@ -754,7 +754,7 @@ msgstr ""
 msgid "Property Line"
 msgstr ""
 
-#: crates/core/src/render/element_draw.rs:2210
+#: crates/core/src/render/element_draw.rs:2209
 msgid "REDUNDANT"
 msgstr "OVERBODIG"
 

@@ -10,7 +10,7 @@ use bimcraft_i18n::ui_msg;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::commands::bad;
+use crate::cmd_helpers::bad;
 use crate::engine::Session;
 use crate::model::{Element, Id, MAX_TEXT, Model};
 

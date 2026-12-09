@@ -26,6 +26,7 @@ bimcraft-geo = { path = "crates/geo" }
 bimcraft-office = { path = "crates/office" }
 bimcraft-texture = { path = "crates/texture" }
 bimcraft-pdf-in = { path = "crates/pdf-in" }
+bimcraft-units = { path = "crates/units" }
 bimcraft-core = { path = "crates/core" }
 bimcraft-capture = { path = "crates/capture" }
 bimcraft-plugin = { path = "crates/plugin" }
@@ -100,6 +101,15 @@ dbg_macro = "warn"
 # Keep dev builds of the large core crate fast and RAM-bounded; use `--release` or `--profile dev-opt` for optimized software 3D.
 [profile.dev]
 debug = "line-tables-only"
+
+# The two monoliths are where a build's time and memory go, and most of both is their debug info: without
+# line tables bimcraft-core compiles in 77 s instead of 101 s and takes 4.6 GB instead of 5.1 GB. Panics
+# and backtraces in these two then name no source line; every other crate keeps its tables.
+# `--config ci/fast-build.toml` already builds all of the workspace's crates this way on Windows and macOS.
+[profile.dev.package.bimcraft-core]
+debug = 0
+[profile.dev.package.bimcraft-ui-egui]
+debug = 0
 
 [profile.dev-opt]
 inherits = "dev"

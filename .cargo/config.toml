@@ -1,2 +1,10 @@
 [alias]
 i18n = "run --quiet -p bimcraft-i18n --features tooling --"
+
+# 32 cores; the WSL VM has 24 GB (memory= in .wslconfig, out of the host's 32). A cold `cargo build
+# --workspace` is 401 crates and takes 150 s: twenty jobs hold 7 GB of rustc between them and leave 16 GB
+# of the VM free, so memory is no longer what the build waits on. What it waits on is bimcraft-core
+# (about 5 GB, 90 of those 150 s) and the bimcraft-ui-egui that must follow it. Four jobs, which this
+# machine used to run with, left 28 cores idle through the whole dependency phase.
+[build]
+jobs = 20

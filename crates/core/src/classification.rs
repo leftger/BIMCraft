@@ -731,7 +731,7 @@ pub fn plan(ask: &Ask) -> Result<Plan, String> {
     };
     let categories_for = |key: &str, scope: Scope, default: &[&str]| -> Result<Vec<String>, String> {
         let cats: Vec<String> = match ask.categories.get(key) {
-            Some(list) => list.iter().map(|k| crate::commands::category(k)).collect(),
+            Some(list) => list.iter().map(|k| crate::cmd_helpers::category(k)).collect(),
             None => default.iter().map(|s| s.to_string()).collect(),
         };
         if let Some(k) = cats.iter().find(|k| !crate::model::PARAMETER_CATEGORIES.contains(&k.as_str())) {
